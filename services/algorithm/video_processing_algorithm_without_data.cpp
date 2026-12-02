@@ -127,19 +127,17 @@ int VideoProcessingAlgorithmWithoutData::OnDecomposeImage([[maybe_unused]] const
     return ReturnNotSupport(VPE_LOG_INFO);
 }
 
-int VideoProcessingAlgorithmWithoutData::OnBlendOverlayWithSingleLayerHdr(
-    [[maybe_unused]] const std::string& clientName, [[maybe_unused]] const SurfaceBufferInfo& inputImage,
-    [[maybe_unused]] const SurfaceBufferInfo& overlay, [[maybe_unused]] double hdrBrightnessRatio,
-    [[maybe_unused]] SurfaceBufferInfo& outputImage)
+int VideoProcessingAlgorithmWithoutData::OnBlendOverlayWithSingleLayerHdr([[maybe_unused]] const std::string& clientName,
+    [[maybe_unused]] const SurfaceBufferInfo& inputImage, [[maybe_unused]] const SurfaceBufferInfo& overlay,
+    [[maybe_unused]] double hdrBrightnessRatio, [[maybe_unused]] SurfaceBufferInfo& outputImage)
 {
     return ReturnNotSupport(VPE_LOG_INFO);
 }
  
-int VideoProcessingAlgorithmWithoutData::OnBlendOverlayWithDualLayerHdr(
-    [[maybe_unused]] const std::string& clientName, [[maybe_unused]] const SurfaceBufferInfo& inputSdrImage,
-    [[maybe_unused]] const SurfaceBufferInfo& inputGainmap, [[maybe_unused]] const SurfaceBufferInfo& overlay,
-    [[maybe_unused]] double hdrBrightnessRatio, [[maybe_unused]] SurfaceBufferInfo& outputSdrImage,
-    [[maybe_unused]] SurfaceBufferInfo& outputGainmap)
+int VideoProcessingAlgorithmWithoutData::OnBlendOverlayWithDualLayerHdr([[maybe_unused]] const std::string& clientName,
+    [[maybe_unused]] const SurfaceBufferInfo& inputSdrImage, [[maybe_unused]] const SurfaceBufferInfo& inputGainmap,
+    [[maybe_unused]] const SurfaceBufferInfo& overlay, [[maybe_unused]] double hdrBrightnessRatio,
+    [[maybe_unused]] SurfaceBufferInfo& outputSdrImage, [[maybe_unused]] SurfaceBufferInfo& outputGainmap)
 {
     return ReturnNotSupport(VPE_LOG_INFO);
 }
