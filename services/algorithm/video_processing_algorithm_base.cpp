@@ -127,6 +127,36 @@ int VideoProcessingAlgorithmBase::DecomposeImage(uint32_t clientID,
     return DoDecomposeImage(clientID, inputImage, outputSdrImage, outputGainmap);
 }
 
+int VideoProcessingAlgorithmBase::BlendOverlayWithSingleLayerHdr(uint64_t clientID,
+    const SurfaceBufferInfo& inputImage, const SurfaceBufferInfo& overlay, double hdrBrightnessRatio,
+    SurfaceBufferInfo& outputImage)
+{
+    CHECK_AND_RETURN_RET_LOG(IsValid(inputImage) && IsValid(overlay) && IsValid(outputImage),
+        VPE_ALGO_ERR_INVALID_PARAM,
+        "Invalid input: inputImage={%{public}s} overlay={%{public}s} outputImage={%{public}s}!",
+        inputImage.str().c_str(), overlay.str().c_str(), outputImage.str().c_str());
+    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0, VPE_ALGO_ERR_INVALID_PARAM,
+        "Invalid hdrBrightnessRatio: %{public}f", hdrBrightnessRatio);
+    return DoBlendOverlayWithSingleLayerHdr(clientID, inputImage, overlay, hdrBrightnessRatio, outputImage);
+}
+ 
+int VideoProcessingAlgorithmBase::BlendOverlayWithDualLayerHdr(uint64_t clientID,
+    const SurfaceBufferInfo& inputSdrImage, const SurfaceBufferInfo& inputGainmap,
+    const SurfaceBufferInfo& overlay, double hdrBrightnessRatio, SurfaceBufferInfo& outputSdrImage,
+    SurfaceBufferInfo& outputGainmap)
+{
+    CHECK_AND_RETURN_RET_LOG(IsValid(inputSdrImage) && IsValid(inputGainmap) && IsValid(overlay) &&
+        IsValid(outputSdrImage) && IsValid(outputGainmap), VPE_ALGO_ERR_INVALID_PARAM,
+        "Invalid input: inputSdrImage={%{public}s} inputGainmap={%{public}s} overlay={%{public}s} "
+        "outputSdrImage={%{public}s} outputGainmap={%{public}s}!",
+        inputSdrImage.str().c_str(), inputGainmap.str().c_str(), overlay.str().c_str(),
+        outputSdrImage.str().c_str(), outputGainmap.str().c_str());
+    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0, VPE_ALGO_ERR_INVALID_PARAM,
+        "Invalid hdrBrightnessRatio: %{public}f", hdrBrightnessRatio);
+    return DoBlendOverlayWithDualLayerHdr(clientID, inputSdrImage, inputGainmap, overlay, hdrBrightnessRatio,
+        outputSdrImage, outputGainmap);
+}
+
 int VideoProcessingAlgorithmBase::OnInitializeLocked()
 {
     return VPE_ALGO_ERR_OK;
@@ -183,6 +213,26 @@ int VideoProcessingAlgorithmBase::DoDecomposeImage([[maybe_unused]] uint32_t cli
     [[maybe_unused]] SurfaceBufferInfo& outputGainmap)
 {
     return VPE_ALGO_ERR_OK;
+}
+
+int VideoProcessingAlgorithmBase::DoBlendOverlayWithSingleLayerHdr([[maybe_unused]] uint64_t clientID,
+    [[maybe_unused]] const SurfaceBufferInfo& inputImage,
+    [[maybe_unused]] const SurfaceBufferInfo& overlay,
+    [[maybe_unused]] double hdrBrightnessRatio,
+    [[maybe_unused]] SurfaceBufferInfo& outputImage)
+{
+    return ReturnNotSupport(VPE_LOG_INFO);
+}
+ 
+int VideoProcessingAlgorithmBase::DoBlendOverlayWithDualLayerHdr([[maybe_unused]] uint64_t clientID,
+    [[maybe_unused]] const SurfaceBufferInfo& inputSdrImage,
+    [[maybe_unused]] const SurfaceBufferInfo& inputGainmap,
+    [[maybe_unused]] const SurfaceBufferInfo& overlay,
+    [[maybe_unused]] double hdrBrightnessRatio,
+    [[maybe_unused]] SurfaceBufferInfo& outputSdrImage,
+    [[maybe_unused]] SurfaceBufferInfo& outputGainmap)
+{
+    return ReturnNotSupport(VPE_LOG_INFO);
 }
 
 int VideoProcessingAlgorithmBase::ReturnNotSupport(const LogInfo& logInfo) const

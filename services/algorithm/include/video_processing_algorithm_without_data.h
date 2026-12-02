@@ -35,6 +35,11 @@ public:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy) final;
     int DoDecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
+    int DoBlendOverlayWithSingleLayerHdr(uint64_t clientID, const SurfaceBufferInfo& inputImage,
+        const SurfaceBufferInfo& overlay, double hdrBrightnessRatio, SurfaceBufferInfo& outputImage) final;
+    int DoBlendOverlayWithDualLayerHdr(uint64_t clientID, const SurfaceBufferInfo& inputSdrImage,
+        const SurfaceBufferInfo& inputGainmap, const SurfaceBufferInfo& overlay, double hdrBrightnessRatio,
+        SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
 
 protected:
     VideoProcessingAlgorithmWithoutData(const std::string& feature, uint32_t id)
@@ -57,6 +62,13 @@ protected:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy);
     virtual int OnDecomposeImage(const std::string& clientName, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap);
+    virtual int OnBlendOverlayWithSingleLayerHdr(const std::string& clientName,
+        const SurfaceBufferInfo& inputImage, const SurfaceBufferInfo& overlay, double hdrBrightnessRatio,
+        SurfaceBufferInfo& outputImage);
+    virtual int OnBlendOverlayWithDualLayerHdr(const std::string& clientName,
+        const SurfaceBufferInfo& inputSdrImage, const SurfaceBufferInfo& inputGainmap,
+        const SurfaceBufferInfo& overlay, double hdrBrightnessRatio, SurfaceBufferInfo& outputSdrImage,
+        SurfaceBufferInfo& outputGainmap);
     // Actual methods end
 
 private:

@@ -30,6 +30,7 @@
 #include "event_runner.h"
 #include "ipc_types.h"
 
+#include "overlay_info.h"
 #include "video_processing_algorithm_factory.h"
 #include "video_processing_service_manager_stub.h"
 #include "vpe_log.h"
@@ -61,6 +62,10 @@ public:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy) final;
     ErrCode DecomposeImage(int32_t clientID, const SurfaceBufferInfo& inputImage, SurfaceBufferInfo& outputSdrImage,
         SurfaceBufferInfo& outputGainmap) final;
+    ErrCode BlendOverlayWithSingleLayerHdr(int64_t clientID, const OverlayForSingleLayerHdrInputInfo& input,
+        OverlayForSingleLayerHdrOutputInfo& output) final;
+    ErrCode BlendOverlayWithDualLayerHdr(int64_t clientID, const OverlayForDualLayerHdrInputInfo& input,
+        OverlayForDualLayerHdrOutputInfo& output) final;
 
 private:
     using AlgoPtr = std::shared_ptr<IVideoProcessingAlgorithm>;

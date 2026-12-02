@@ -41,6 +41,11 @@ public:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy) final;
     int DecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
+    int BlendOverlayWithSingleLayerHdr(uint64_t clientID, const SurfaceBufferInfo& inputImage,
+        const SurfaceBufferInfo& overlay, double hdrBrightnessRatio, SurfaceBufferInfo& outputImage) final;
+    int BlendOverlayWithDualLayerHdr(uint64_t clientID, const SurfaceBufferInfo& inputSdrImage,
+        const SurfaceBufferInfo& inputGainmap, const SurfaceBufferInfo& overlay, double hdrBrightnessRatio,
+        SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
 
 protected:
     VideoProcessingAlgorithmBase(const std::string& feature, uint32_t id) : feature_(feature), featureID_(id) {}
@@ -89,6 +94,11 @@ protected:
     virtual int DoComposeImage(uint32_t clientID, const SurfaceBufferInfo& inputSdrImage,
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy);
     virtual int DoDecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
+        SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap);
+    virtual int DoBlendOverlayWithSingleLayerHdr(uint64_t clientID, const SurfaceBufferInfo& inputImage,
+        const SurfaceBufferInfo& overlay, double hdrBrightnessRatio, SurfaceBufferInfo& outputImage);
+    virtual int DoBlendOverlayWithDualLayerHdr(uint64_t clientID, const SurfaceBufferInfo& inputSdrImage,
+        const SurfaceBufferInfo& inputGainmap, const SurfaceBufferInfo& overlay, double hdrBrightnessRatio,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap);
 
     int ReturnNotSupport(const LogInfo& logInfo) const;

@@ -14,6 +14,10 @@
  */
 
 sequenceable SurfaceBufferInfo..OHOS.SurfaceBufferInfo;
+sequenceable OverlayForSingleLayerHdrInputInfo..OHOS.OverlayForSingleLayerHdrInputInfo;
+sequenceable OverlayForSingleLayerHdrOutputInfo..OHOS.OverlayForSingleLayerHdrOutputInfo;
+sequenceable OverlayForDualLayerHdrInputInfo..OHOS.OverlayForDualLayerHdrInputInfo;
+sequenceable OverlayForDualLayerHdrOutputInfo..OHOS.OverlayForDualLayerHdrOutputInfo;
 
 interface OHOS.IVideoProcessingServiceManager {
     void LoadInfo([in] int key, [out] SurfaceBufferInfo bufferInfo);
@@ -28,4 +32,8 @@ interface OHOS.IVideoProcessingServiceManager {
         [inout] SurfaceBufferInfo outputHdrImage, [in] boolean legacy);
     void DecomposeImage([in] int clientID, [in] SurfaceBufferInfo inputImage, [inout] SurfaceBufferInfo outputSdrImage,
         [inout] SurfaceBufferInfo outputGainmap);
+    void BlendOverlayWithSingleLayerHdr([in] long clientID,
+        [in] OverlayForSingleLayerHdrInputInfo input, [inout] OverlayForSingleLayerHdrOutputInfo output);
+    void BlendOverlayWithDualLayerHdr([in] long clientID,
+        [in] OverlayForDualLayerHdrInputInfo input, [inout] OverlayForDualLayerHdrOutputInfo output);
 }

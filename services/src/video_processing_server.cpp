@@ -167,6 +167,36 @@ ErrCode VideoProcessingServer::DecomposeImage(int32_t clientID, const SurfaceBuf
         std::bind(&VpeAlgo::DecomposeImage, _1, _2, inputImage, outputSdrImage, outputGainmap), VPE_LOG_INFO);
 }
 
+ErrCode VideoProcessingServerBase::BlendOverlayWithSingleLayerHdr(int64_t clientID,
+    const OverlayForSingleLayerHdrInputInfo& input, OverlayForSingleLayerHdrOutputInfo& output)
+{
+    CHECK_AND_RETURN_RET_LOGD(CheckCallerPermission(clientID), VPE_ALGO_ERR_INVALID_PARAM, "No permission!");
+    CHECK_AND_RETURN_RET_LOG(Check(input.sourceImage.surfacebuffer != nullptr &&
+        input.overlay.surfacebuffer != nullptr && output.destinationImage.surfacebuffer != nullptr),
+        VPE_ALGO_ERR_INVALID_PARAM, "Invalid input: input or output is null!");
+    CHECK_AND_RETURN_RET_LOG(input.hdrBrightnessRatio > 1.0,
+        VPE_ALGO_ERR_INVALID_PARAM, "Invalid hdrBrightnessRatio: %{public}f", input.hdrBrightnessRatio);
+    return Execute(clientID,
+        std::bind(&VpeAlgo::BlendOverlayWithSingleLayerHdr, _1, _2, input.sourceImage, input.overlay,
+        input.hdrBrightnessRatio, std::ref(output.destinationImage)), VPE_LOG_INFO);
+}
+ 
+ErrCode VideoProcessingServerBase::BlendOverlayWithDualLayerHdr(int64_t clientID,
+    const OverlayForDualLayerHdrInputInfo& input, OverlayForDualLayerHdrOutputInfo& output)
+{
+    CHECK_AND_RETURN_RET_LOGD(CheckCallerPermission(clientID), VPE_ALGO_ERR_INVALID_PARAM, "No permission!");
+    CHECK_AND_RETURN_RET_LOG(Check(input.sourceImage.surfacebuffer != nullptr &&
+        input.sourceGainmap.surfacebuffer != nullptr && input.overlay.surfacebuffer != nullptr &&
+        output.destinationImage.surfacebuffer != nullptr && output.destinationGainmap.surfacebuffer != nullptr),
+        VPE_ALGO_ERR_INVALID_PARAM, "Invalid input: input or output is null!");
+    CHECK_AND_RETURN_RET_LOG(input.hdrBrightnessRatio > 1.0,
+        VPE_ALGO_ERR_INVALID_PARAM, "Invalid hdrBrightnessRatio: %{public}f", input.hdrBrightnessRatio);
+    return Execute(clientID,
+        std::bind(&VpeAlgo::BlendOverlayWithDualLayerHdr, _1, _2, input.sourceImage, input.sourceGainmap,
+        input.overlay, input.hdrBrightnessRatio, std::ref(output.destinationImage),
+        std::ref(output.destinationGainmap)), VPE_LOG_INFO);
+}
+
 void VideoProcessingServer::UnloadVideoProcessingSA()
 {
     if (CreateUnloadHandler()) {

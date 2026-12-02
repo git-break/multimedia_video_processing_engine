@@ -136,6 +136,20 @@ VPEAlgoErrCode VideoProcessingManager::DecomposeImage(uint32_t clientID, const S
         VPE_LOG_INFO);
 }
 
+VPEAlgoErrCode VideoProcessingClient::BlendOverlayWithSingleLayerHdr(uint64_t clientID,
+    const OverlayForSingleLayerHdrInputInfo& input, OverlayForSingleLayerHdrOutputInfo& output)
+{
+    return Execute(std::bind(&VpeSa::BlendOverlayWithSingleLayerHdr, _1, clientID, input, std::ref(output)),
+        VPE_LOG_INFO);
+}
+ 
+VPEAlgoErrCode VideoProcessingClient::BlendOverlayWithDualLayerHdr(uint64_t clientID,
+    const OverlayForDualLayerHdrInputInfo& input, OverlayForDualLayerHdrOutputInfo& output)
+{
+    return Execute(std::bind(&VpeSa::BlendOverlayWithDualLayerHdr, _1, clientID, input, std::ref(output)),
+        VPE_LOG_INFO);
+}
+
 sptr<IVideoProcessingServiceManager> VideoProcessingManager::GetService()
 {
     do {
