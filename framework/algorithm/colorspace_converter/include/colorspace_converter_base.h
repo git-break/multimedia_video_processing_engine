@@ -38,6 +38,12 @@ public:
         const sptr<SurfaceBuffer> &inputGainmap, const sptr<SurfaceBuffer> &outputHdrImage, bool legacy) = 0;
     virtual VPEAlgoErrCode DecomposeImage(const sptr<SurfaceBuffer> &inputImage,
         const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) = 0;
+    virtual VPEAlgoErrCode BlendOverlayWithDualLayerHdr(const sptr<SurfaceBuffer> &inputSdrImage,
+        const sptr<SurfaceBuffer> &inputGainmap, const sptr<SurfaceBuffer> &overlay, double hdrBrightnessRatio,
+        const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) = 0;
+    virtual VPEAlgoErrCode BlendOverlayWithSingleLayerHdr(const sptr<SurfaceBuffer> &inputImage,
+        const sptr<SurfaceBuffer> &overlay, double hdrBrightnessRatio,
+        const sptr<SurfaceBuffer> &outputImage) = 0;
 };
 
 using ColorSpaceConverterCreator = std::function<std::shared_ptr<ColorSpaceConverterBase>()>;

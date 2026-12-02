@@ -52,6 +52,16 @@ public:
     ImageProcessing_ErrorCode GenerateMetadata(const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage) override;
     ImageProcessing_ErrorCode EnhanceDetail(const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
         std::shared_ptr<OHOS::Media::PixelMap>& destinationImage) override;
+    ImageProcessing_ErrorCode BlendOverlayWithDualLayerHdr(
+        const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
+        const std::shared_ptr<OHOS::Media::PixelMap>& sourceGainmap,
+        const std::shared_ptr<OHOS::Media::PixelMap>& overlay, double hdrBrightnessRatio,
+        std::shared_ptr<OHOS::Media::PixelMap>& destinationImage,
+        std::shared_ptr<OHOS::Media::PixelMap>& destinationGainmap) override;
+    ImageProcessing_ErrorCode BlendOverlayWithSingleLayerHdr(
+        const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
+        const std::shared_ptr<OHOS::Media::PixelMap>& overlay, double hdrBrightnessRatio,
+        std::shared_ptr<OHOS::Media::PixelMap>& destinationImage) override;
 private:
     ImageProcessing_ErrorCode CheckParameter();
     ImageProcessing_ErrorCode ConvertPixelmapToSurfaceBuffer(const std::shared_ptr<OHOS::Media::PixelMap>& pixelmap,

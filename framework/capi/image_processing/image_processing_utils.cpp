@@ -104,3 +104,11 @@ ImageProcessing_ErrorCode ImageProcessingUtils::SetSurfaceBufferToPixelMap(const
     return VpeUtils::SetSurfaceBufferToPixelMap(buffer, pixelmap) ?
         IMAGE_PROCESSING_SUCCESS : IMAGE_PROCESSING_ERROR_PROCESS_FAILED;
 }
+
+// Check whether the caller is a system application. System API features (e.g. HDR Overlay Blend)
+// are restricted to system applications only.
+bool ImageProcessingUtils::IsSystemApp()
+{
+    uint64_t fullTokenId = IPCSkeleton::GetSelfTokenID();
+    return Security::AccessToken::AccessTokenKit::IsSystemAppByFullTokenID(fullTokenId);
+}

@@ -175,6 +175,78 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::EnhanceDetail(
 {
     return IMAGE_PROCESSING_SUCCESS;
 }
+
+ImageProcessing_ErrorCode ColorspaceConverterImageNative::BlendOverlayWithDualLayerHdr(
+    const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
+    const std::shared_ptr<OHOS::Media::PixelMap>& sourceGainmap,
+    const std::shared_ptr<OHOS::Media::PixelMap>& overlay, double hdrBrightnessRatio,
+    std::shared_ptr<OHOS::Media::PixelMap>& destinationImage,
+    std::shared_ptr<OHOS::Media::PixelMap>& destinationGainmap)
+{
+    ColorSpaceConverterParameter parameter;
+    parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
+    auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
+    CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "cSetParameter failed!");
+    CHECK_AND_RETURN_RET_LOG(isInitialized_.load(), IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
+        "BlendOverlayWithDualLayerHdr image is not initialized!");
+    CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && sourceGainmap != nullptr && overlay != nullptr &&
+        destinationImage != nullptr && destinationGainmap != nullptr,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
+    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than 1.0!");
+    sptr<SurfaceBuffer> sourceImageSurfaceBuffer = nullptr;
+    sptr<SurfaceBuffer> sourceGainmapSurfaceBuffer = nullptr;
+    sptr<SurfaceBuffer> overlaySurfaceBuffer = nullptr;
+    sptr<SurfaceBuffer> destinationImageSurfaceBuffer = nullptr;
+    sptr<SurfaceBuffer> destinationGainmapSurfaceBuffer = nullptr;
+    ret = ConvertPixelmapToSurfaceBuffer(sourceImage, sourceImageSurfaceBuffer);
+    CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
+    ret = ConvertPixelmapToSurfaceBuffer(sourceGainmap, sourceGainmapSurfaceBuffer);
+    CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
+    ret = ConvertPixelmapToSurfaceBuffer(overlay, overlaySurfaceBuffer);
+    CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
+    ret = ConvertPixelmapToSurfaceBuffer(destinationImage, destinationImageSurfaceBuffer);
+    CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
+    ret = ConvertPixelmapToSurfaceBuffer(destinationGainmap, destinationGainmapSurfaceBuffer);
+    CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
+    ret = ImageProcessingUtils::InnerErrorToCAPI(
+        colorspaceConverter_->BlendOverlayWithDualLayerHdr(sourceImageSurfaceBuffer, sourceGainmapSurfaceBuffer,
+        overlaySurfaceBuffer, hdrBrightnessRatio, destinationImageSurfaceBuffer, destinationGainmapSurfaceBuffer));
+    CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "process failed!");
+    return ret;
+}
+ 
+ImageProcessing_ErrorCode ColorspaceConverterImageNative::BlendOverlayWithSingleLayerHdr(
+    const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
+    const std::shared_ptr<OHOS::Media::PixelMap>& overlay, double hdrBrightnessRatio,
+    std::shared_ptr<OHOS::Media::PixelMap>& destinationImage)
+{
+    ColorSpaceConverterParameter parameter;
+    parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
+    auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
+    CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "cSetParameter failed!");
+    CHECK_AND_RETURN_RET_LOG(isInitialized_.load(), IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
+        "BlendOverlayWithSingleLayerHdr image is not initialized!");
+    CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && overlay != nullptr && destinationImage != nullptr,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
+    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than 1.0!");
+    sptr<SurfaceBuffer> sourceImageSurfaceBuffer = nullptr;
+    sptr<SurfaceBuffer> overlaySurfaceBuffer = nullptr;
+    sptr<SurfaceBuffer> destinationImageSurfaceBuffer = nullptr;
+    ret = ConvertPixelmapToSurfaceBuffer(sourceImage, sourceImageSurfaceBuffer);
+    CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
+    ret = ConvertPixelmapToSurfaceBuffer(overlay, overlaySurfaceBuffer);
+    CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
+    ret = ConvertPixelmapToSurfaceBuffer(destinationImage, destinationImageSurfaceBuffer);
+    CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
+    ret = ImageProcessingUtils::InnerErrorToCAPI(
+        colorspaceConverter_->BlendOverlayWithSingleLayerHdr(sourceImageSurfaceBuffer, overlaySurfaceBuffer,
+        hdrBrightnessRatio, destinationImageSurfaceBuffer));
+    CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "process failed!");
+    return ret;
+}
+
 // LCOV_EXCL_START
 static CM_ColorSpaceType ConvertColorSpaceType(ColorManager::ColorSpaceName colorSpace, bool base)
 {

@@ -118,6 +118,33 @@ ImageProcessing_ErrorCode ImageProcessingNativeBase::EnhanceDetail(OH_PixelmapNa
     return EnhanceDetail(sourceImage->GetInnerPixelmap(), destPixelmap);
 }
 
+ImageProcessing_ErrorCode ImageProcessingNativeBase::BlendOverlayWithDualLayerHdr(OH_PixelmapNative* sourceImage,
+    OH_PixelmapNative* sourceGainmap, OH_PixelmapNative* overlay, double hdrBrightnessRatio,
+    OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap)
+{
+    CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && sourceGainmap != nullptr && overlay != nullptr &&
+        destinationImage != nullptr && destinationGainmap != nullptr,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "parameter is null!");
+    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than 1.0!");
+    auto destPixelmap = destinationImage->GetInnerPixelmap();
+    auto destGainmapPixelmap = destinationGainmap->GetInnerPixelmap();
+    return BlendOverlayWithDualLayerHdr(sourceImage->GetInnerPixelmap(), sourceGainmap->GetInnerPixelmap(),
+        overlay->GetInnerPixelmap(), hdrBrightnessRatio, destPixelmap, destGainmapPixelmap);
+}
+ 
+ImageProcessing_ErrorCode ImageProcessingNativeBase::BlendOverlayWithSingleLayerHdr(OH_PixelmapNative* sourceImage,
+    OH_PixelmapNative* overlay, double hdrBrightnessRatio, OH_PixelmapNative* destinationImage)
+{
+    CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && overlay != nullptr && destinationImage != nullptr,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "parameter is null!");
+    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than 1.0!");
+    auto destPixelmap = destinationImage->GetInnerPixelmap();
+    return BlendOverlayWithSingleLayerHdr(sourceImage->GetInnerPixelmap(), overlay->GetInnerPixelmap(),
+        hdrBrightnessRatio, destPixelmap);
+}
+
 ImageProcessing_ErrorCode ImageProcessingNativeBase::InitializeInner()
 {
     return ImageEnvironmentNative::Get().InitializeByDefault();
@@ -176,6 +203,26 @@ ImageProcessing_ErrorCode ImageProcessingNativeBase::GenerateMetadata(
 
 ImageProcessing_ErrorCode ImageProcessingNativeBase::EnhanceDetail(
     [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
+    [[maybe_unused]] std::shared_ptr<OHOS::Media::PixelMap>& destinationImage)
+{
+    return IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING;
+}
+
+ImageProcessing_ErrorCode ImageProcessingNativeBase::BlendOverlayWithDualLayerHdr(
+    [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
+    [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& sourceGainmap,
+    [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& overlay,
+    [[maybe_unused]] double hdrBrightnessRatio,
+    [[maybe_unused]] std::shared_ptr<OHOS::Media::PixelMap>& destinationImage,
+    [[maybe_unused]] std::shared_ptr<OHOS::Media::PixelMap>& destinationGainmap)
+{
+    return IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING;
+}
+ 
+ImageProcessing_ErrorCode ImageProcessingNativeBase::BlendOverlayWithSingleLayerHdr(
+    [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
+    [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& overlay,
+    [[maybe_unused]] double hdrBrightnessRatio,
     [[maybe_unused]] std::shared_ptr<OHOS::Media::PixelMap>& destinationImage)
 {
     return IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING;

@@ -19,6 +19,7 @@
 #include <atomic>
 #include <memory>
 #include <optional>
+#include "algorithm_errors.h"
 #include "colorspace_converter.h"
 #include "colorspace_converter_base.h"
 #include "extension_base.h"
@@ -53,6 +54,12 @@ public:
         const sptr<SurfaceBuffer> &outputHdrImage, bool legacy) override;
     VPEAlgoErrCode DecomposeImage(const sptr<SurfaceBuffer> &inputImage, const sptr<SurfaceBuffer> &outputSdrImage,
         const sptr<SurfaceBuffer> &outputGainmap) override;
+    VPEAlgoErrCode BlendOverlayWithDualLayerHdr(const sptr<SurfaceBuffer> &inputSdrImage,
+        const sptr<SurfaceBuffer> &inputGainmap, const sptr<SurfaceBuffer> &overlay, double hdrBrightnessRatio,
+        const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) override;
+    VPEAlgoErrCode BlendOverlayWithSingleLayerHdr(const sptr<SurfaceBuffer> &inputImage,
+        const sptr<SurfaceBuffer> &overlay, double hdrBrightnessRatio,
+        const sptr<SurfaceBuffer> &outputImage) override;
 
 private:
     VPEAlgoErrCode Init(const sptr<SurfaceBuffer> &input, const sptr<SurfaceBuffer> &output, VPEContext context);

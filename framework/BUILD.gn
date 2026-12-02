@@ -200,6 +200,7 @@ ohos_shared_library("videoprocessingengine") {
     "$VIDEO_PROCESSING_ENGINE_ROOT_DIR/services/src/video_processing_client.cpp",
     "$VIDEO_PROCESSING_ENGINE_ROOT_DIR/services/src/video_processing_load_callback.cpp",
     "$VIDEO_PROCESSING_ENGINE_ROOT_DIR/services/utils/surface_buffer_info.cpp",
+    "$VIDEO_PROCESSING_ENGINE_ROOT_DIR/services/utils/overlay_info.cpp",
     "${target_gen_dir}/../services/video_processing_service_manager_proxy.cpp",
     "${target_gen_dir}/../services/video_processing_service_manager_stub.cpp",
     "$ALGORITHM_COMMON_DIR/image_opencl_wrapper.cpp",
@@ -245,6 +246,7 @@ ohos_shared_library("videoprocessingengine") {
     "bounds_checking_function:libsec_shared",
     "egl:libEGL",
     "opengles:libGLES",
+    "access_token:libaccesstoken_sdk",
   ]
 
   subsystem_name = "multimedia"
