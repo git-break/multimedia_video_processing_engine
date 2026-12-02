@@ -107,6 +107,36 @@ public:
     virtual VPEAlgoErrCode DecomposeImage(const sptr<SurfaceBuffer> &inputImage,
         const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) = 0;
 
+    /* *
+     * @brief 用于双层HDR图片的Overlay Blend。输出为新双层HDR图片的SDR图片和gainmap。
+     * @syscap
+     * @param inputSdrImage 输入的双层HDR图片的SDR图片部分
+     * @param inputGainmap 输入的双层HDR图片的gainmap部分
+     * @param overlay 输入的overlay图片，自带Alpha
+     * @param hdrBrightnessRatio HDR亮度调节系数，作用于overlay，需大于1.0
+     * @param outputSdrImage 输出的双层HDR图片的SDR图片部分
+     * @param outputGainmap 输出的双层HDR图片的gainmap部分
+     * @return 返回错误码VPEAlgoErrCode
+     * @since 26.1.0
+     */
+    virtual VPEAlgoErrCode BlendOverlayWithDualLayerHdr(const sptr<SurfaceBuffer> &inputSdrImage,
+        const sptr<SurfaceBuffer> &inputGainmap, const sptr<SurfaceBuffer> &overlay, double hdrBrightnessRatio,
+        const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) = 0;
+ 
+    /* *
+     * @brief 用于单层HDR图片的Overlay Blend。输出为新单层HDR图片。
+     * @syscap
+     * @param inputImage 输入的单层HDR图片
+     * @param overlay 输入的overlay图片，自带Alpha
+     * @param hdrBrightnessRatio HDR亮度调节系数，作用于overlay，需大于1.0
+     * @param outputImage 输出的单层HDR图片
+     * @return 返回错误码VPEAlgoErrCode
+     * @since 26.1.0
+     */
+    virtual VPEAlgoErrCode BlendOverlayWithSingleLayerHdr(const sptr<SurfaceBuffer> &inputImage,
+        const sptr<SurfaceBuffer> &overlay, double hdrBrightnessRatio,
+        const sptr<SurfaceBuffer> &outputImage) = 0;
+
 protected:
     virtual ~ColorSpaceConverter() = default;
 };

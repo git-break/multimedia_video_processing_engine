@@ -306,6 +306,65 @@ ImageProcessing_ErrorCode OH_ImageProcessing_GenerateMetadata(OH_ImageProcessing
  */
 ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* imageProcessor,
     OH_PixelmapNative* sourceImage, OH_PixelmapNative* destinationImage);
+
+/**
+ * @brief Blend overlay with dual-layer HDR image.
+ *
+ * The function blends the overlay onto the dual-layer HDR image (SDR + gainmap) and generates the destinationImage
+ * (SDR) and destinationGainmap. The hdrBrightnessRatio controls the HDR brightness of the overlay and it should be
+ * greater than 1.0.
+ *
+ * @param imageProcessor An image processing instance pointer. The instance should be created with
+ * type {@link IMAGE_PROCESSING_TYPE_BLEND_OVERLAY}.
+ * @param sourceImage Input SDR image pointer.
+ * @param sourceGainmap Input gainmap pointer.
+ * @param overlay Input overlay image pointer. The overlay carries its own alpha.
+ * @param hdrBrightnessRatio HDR brightness ratio applied to the overlay, should be greater than 1.0.
+ * @param destinationImage Output SDR image pointer.
+ * @param destinationGainmap Output gainmap pointer.
+ * @return {@link IMAGE_PROCESSING_SUCCESS} if processing image is successful. \n
+ * {@link IMAGE_PROCESSING_ERROR_INVALID_INSTANCE} if instance is null or not an image processing instance. \n
+ * {@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER} if the image is null or hdrBrightnessRatio is invalid
+ * (should be greater than 1.0). \n
+ * {@link IMAGE_PROCESSING_ERROR_INVALID_VALUE} if some property of image is invalid. \n
+ * {@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the processing is not supported. \n
+ * {@link IMAGE_PROCESSING_ERROR_PROCESS_FAILED} if processing error occurs. \n
+ * {@link IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED} if the caller is not a system application. \n
+ * {@link IMAGE_PROCESSING_ERROR_NO_MEMORY} if memory allocation failed.
+ * @systemapi
+ * @since 26.1.0
+ */
+ImageProcessing_ErrorCode OH_ImageProcessing_BlendOverlayWithDualLayerHdr(OH_ImageProcessing* imageProcessor,
+    OH_PixelmapNative* sourceImage, OH_PixelmapNative* sourceGainmap, OH_PixelmapNative* overlay,
+    double hdrBrightnessRatio, OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap);
+ 
+/**
+ * @brief Blend overlay with single-layer HDR image.
+ *
+ * The function blends the overlay onto the single-layer HDR image and generates the destinationImage (HDR).
+ * The hdrBrightnessRatio controls the HDR brightness of the overlay and it should be greater than 1.0.
+ *
+ * @param imageProcessor An image processing instance pointer. The instance should be created with
+ * type {@link IMAGE_PROCESSING_TYPE_BLEND_OVERLAY}.
+ * @param sourceImage Input HDR image pointer.
+ * @param overlay Input overlay image pointer. The overlay carries its own alpha.
+ * @param hdrBrightnessRatio HDR brightness ratio applied to the overlay, should be greater than 1.0.
+ * @param destinationImage Output HDR image pointer.
+ * @return {@link IMAGE_PROCESSING_SUCCESS} if processing image is successful. \n
+ * {@link IMAGE_PROCESSING_ERROR_INVALID_INSTANCE} if instance is null or not an image processing instance. \n
+ * {@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER} if the image is null or hdrBrightnessRatio is invalid
+ * (should be greater than 1.0). \n
+ * {@link IMAGE_PROCESSING_ERROR_INVALID_VALUE} if some property of image is invalid. \n
+ * {@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the processing is not supported. \n
+ * {@link IMAGE_PROCESSING_ERROR_PROCESS_FAILED} if processing error occurs. \n
+ * {@link IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED} if the caller is not a system application. \n
+ * {@link IMAGE_PROCESSING_ERROR_NO_MEMORY} if memory allocation failed.
+ * @systemapi
+ * @since 26.1.0
+ */
+ImageProcessing_ErrorCode OH_ImageProcessing_BlendOverlayWithSingleLayerHdr(OH_ImageProcessing* imageProcessor,
+    OH_PixelmapNative* sourceImage, OH_PixelmapNative* overlay, double hdrBrightnessRatio,
+    OH_PixelmapNative* destinationImage);
 #ifdef __cplusplus
 }
 #endif
