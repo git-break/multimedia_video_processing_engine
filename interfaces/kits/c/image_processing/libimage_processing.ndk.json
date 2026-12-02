@@ -60,6 +60,14 @@
         "name": "OH_ImageProcessing_EnhanceDetail"
     },
     {
+        "first_introduced": "26.1.0",
+        "name": "OH_ImageProcessing_BlendOverlayWithDualLayerHdr"
+    },
+    {
+        "first_introduced": "26.1.0",
+        "name": "OH_ImageProcessing_BlendOverlayWithSingleLayerHdr"
+    },
+    {
         "first_introduced": "13",
         "name": "IMAGE_PROCESSING_TYPE_COLOR_SPACE_CONVERSION",
         "type": "variable"
@@ -88,5 +96,10 @@
         "first_introduced": "13",
         "name": "IMAGE_DETAIL_ENHANCER_PARAMETER_KEY_QUALITY_LEVEL",
         "type": "variable"
-    }
+    },
+    {
+        "first_introduced": "26.1.0",
+        "name": "IMAGE_PROCESSING_TYPE_BLEND_OVERLAY",
+        "type": "variable"
+    }  
 ]
