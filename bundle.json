@@ -46,7 +46,8 @@
         "bounds_checking_function",
         "opencl-headers",
         "window_manager",
-        "taihe_ffi_gen"
+        "taihe_ffi_gen",
+        "access_token"
       ],
       "third_party": [
       ]
