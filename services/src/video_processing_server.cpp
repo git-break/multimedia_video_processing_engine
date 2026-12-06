@@ -169,10 +169,13 @@ ErrCode VideoProcessingServer::DecomposeImage(int32_t clientID, const SurfaceBuf
         std::bind(&VpeAlgo::DecomposeImage, _1, _2, inputImage, outputSdrImage, outputGainmap), VPE_LOG_INFO);
 }
 
-ErrCode VideoProcessingServerBase::BlendOverlayWithSingleLayerHdr(int64_t clientID,
+ErrCode VideoProcessingServer::BlendOverlayWithSingleLayerHdr(int64_t clientID,
     const OverlayForSingleLayerHdrInputInfo& input, OverlayForSingleLayerHdrOutputInfo& output)
 {
-    CHECK_AND_RETURN_RET_LOG(CheckCallerPermission(clientID), VPE_ALGO_ERR_INVALID_PARAM, "No permission!");
+    CHECK_AND_RETURN_RET_LOG(
+        OHOS::Security::AccessToken::AccessTokenKit::IsSystemAppByFullTokenID(
+            OHOS::IPCSkeleton::GetCallingFullTokenID()),
+            VPE_ALGO_ERR_INVALID_OPERATION, "No permission!");
     CHECK_AND_RETURN_RET_LOG(input.sourceImage.surfacebuffer != nullptr &&
         input.overlay.surfacebuffer != nullptr && output.destinationImage.surfacebuffer != nullptr,
         VPE_ALGO_ERR_INVALID_PARAM, "Invalid input: input or output is null!");
@@ -183,10 +186,13 @@ ErrCode VideoProcessingServerBase::BlendOverlayWithSingleLayerHdr(int64_t client
         input.hdrBrightnessRatio, std::ref(output.destinationImage)), VPE_LOG_INFO);
 }
  
-ErrCode VideoProcessingServerBase::BlendOverlayWithDualLayerHdr(int64_t clientID,
+ErrCode VideoProcessingServer::BlendOverlayWithDualLayerHdr(int64_t clientID,
     const OverlayForDualLayerHdrInputInfo& input, OverlayForDualLayerHdrOutputInfo& output)
 {
-    CHECK_AND_RETURN_RET_LOG(CheckCallerPermission(clientID), VPE_ALGO_ERR_INVALID_PARAM, "No permission!");
+    CHECK_AND_RETURN_RET_LOG(
+        OHOS::Security::AccessToken::AccessTokenKit::IsSystemAppByFullTokenID(
+            OHOS::IPCSkeleton::GetCallingFullTokenID()),
+            VPE_ALGO_ERR_INVALID_OPERATION, "No permission!");
     CHECK_AND_RETURN_RET_LOG(input.sourceImage.surfacebuffer != nullptr &&
         input.sourceGainmap.surfacebuffer != nullptr && input.overlay.surfacebuffer != nullptr &&
         output.destinationImage.surfacebuffer != nullptr && output.destinationGainmap.surfacebuffer != nullptr,
