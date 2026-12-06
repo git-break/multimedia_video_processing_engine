@@ -158,6 +158,7 @@ ohos_shared_library("videoprocessingservice") {
     "media_foundation:media_foundation",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
+    "access_token:libaccesstoken_sdk",
   ]
   subsystem_name = "multimedia"
   part_name = "video_processing_engine"

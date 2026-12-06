@@ -192,8 +192,7 @@ VPEAlgoErrCode ColorSpaceConverterFwk::BlendOverlayWithDualLayerHdr(const sptr<S
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0,
         VPE_ALGO_ERR_INVALID_VAL, "hdrBrightnessRatio must be greater than 1.0");
  
-    VPEAlgoErrCode ret = Init(inputSdrImage, outputSdrImage, Extension::Rank::RANK_DEFAULT,
-        ColorSpaceConverterType::BLEND_OVERLAY_ALGO_TYPE);
+    VPEAlgoErrCode ret = Init(inputSdrImage, outputSdrImage, context);
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, ret, "Init failed, ret: %{public}d", ret);
  
     ret = impl_->SetParameter(*parameter_);
@@ -217,8 +216,7 @@ VPEAlgoErrCode ColorSpaceConverterFwk::BlendOverlayWithSingleLayerHdr(const sptr
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0,
         VPE_ALGO_ERR_INVALID_VAL, "hdrBrightnessRatio must be greater than 1.0");
  
-    VPEAlgoErrCode ret = Init(inputImage, outputImage, Extension::Rank::RANK_DEFAULT,
-        ColorSpaceConverterType::BLEND_OVERLAY_ALGO_TYPE);
+    VPEAlgoErrCode ret = Init(inputImage, outputImage, context);
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, ret, "Init failed, ret: %{public}d", ret);
  
     ret = impl_->SetParameter(*parameter_);

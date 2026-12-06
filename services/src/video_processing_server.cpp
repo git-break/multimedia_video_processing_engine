@@ -22,7 +22,9 @@
 #include <iservice_registry.h>
 #include <system_ability_definition.h>
 
+#include "accesstoken_kit.h"
 #include "algorithm_errors.h"
+#include "ipc_skeleton.h"
 #include "surface_buffer.h"
 #include "vpe_model_path.h"
 #include "vpe_sa_constants.h"
@@ -170,9 +172,9 @@ ErrCode VideoProcessingServer::DecomposeImage(int32_t clientID, const SurfaceBuf
 ErrCode VideoProcessingServerBase::BlendOverlayWithSingleLayerHdr(int64_t clientID,
     const OverlayForSingleLayerHdrInputInfo& input, OverlayForSingleLayerHdrOutputInfo& output)
 {
-    CHECK_AND_RETURN_RET_LOGD(CheckCallerPermission(clientID), VPE_ALGO_ERR_INVALID_PARAM, "No permission!");
-    CHECK_AND_RETURN_RET_LOG(Check(input.sourceImage.surfacebuffer != nullptr &&
-        input.overlay.surfacebuffer != nullptr && output.destinationImage.surfacebuffer != nullptr),
+    CHECK_AND_RETURN_RET_LOG(CheckCallerPermission(clientID), VPE_ALGO_ERR_INVALID_PARAM, "No permission!");
+    CHECK_AND_RETURN_RET_LOG(input.sourceImage.surfacebuffer != nullptr &&
+        input.overlay.surfacebuffer != nullptr && output.destinationImage.surfacebuffer != nullptr,
         VPE_ALGO_ERR_INVALID_PARAM, "Invalid input: input or output is null!");
     CHECK_AND_RETURN_RET_LOG(input.hdrBrightnessRatio > 1.0,
         VPE_ALGO_ERR_INVALID_PARAM, "Invalid hdrBrightnessRatio: %{public}f", input.hdrBrightnessRatio);
@@ -184,10 +186,10 @@ ErrCode VideoProcessingServerBase::BlendOverlayWithSingleLayerHdr(int64_t client
 ErrCode VideoProcessingServerBase::BlendOverlayWithDualLayerHdr(int64_t clientID,
     const OverlayForDualLayerHdrInputInfo& input, OverlayForDualLayerHdrOutputInfo& output)
 {
-    CHECK_AND_RETURN_RET_LOGD(CheckCallerPermission(clientID), VPE_ALGO_ERR_INVALID_PARAM, "No permission!");
-    CHECK_AND_RETURN_RET_LOG(Check(input.sourceImage.surfacebuffer != nullptr &&
+    CHECK_AND_RETURN_RET_LOG(CheckCallerPermission(clientID), VPE_ALGO_ERR_INVALID_PARAM, "No permission!");
+    CHECK_AND_RETURN_RET_LOG(input.sourceImage.surfacebuffer != nullptr &&
         input.sourceGainmap.surfacebuffer != nullptr && input.overlay.surfacebuffer != nullptr &&
-        output.destinationImage.surfacebuffer != nullptr && output.destinationGainmap.surfacebuffer != nullptr),
+        output.destinationImage.surfacebuffer != nullptr && output.destinationGainmap.surfacebuffer != nullptr,
         VPE_ALGO_ERR_INVALID_PARAM, "Invalid input: input or output is null!");
     CHECK_AND_RETURN_RET_LOG(input.hdrBrightnessRatio > 1.0,
         VPE_ALGO_ERR_INVALID_PARAM, "Invalid hdrBrightnessRatio: %{public}f", input.hdrBrightnessRatio);

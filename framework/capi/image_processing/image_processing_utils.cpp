@@ -17,7 +17,9 @@
 
 #include <unordered_map>
 
+#include "accesstoken_kit.h"
 #include "algorithm_utils.h"
+#include "ipc_skeleton.h"
 #include "surface_buffer_impl.h"
 #include "surface_type.h"
 #include "vpe_log.h"

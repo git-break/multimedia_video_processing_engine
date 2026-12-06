@@ -357,6 +357,7 @@ ohos_shared_library("image_processing") {
     "media_foundation:media_foundation",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
+    "access_token:libaccesstoken_sdk",
   ]
 
   innerapi_tags = [ "ndk" ]
