@@ -125,8 +125,8 @@ ImageProcessing_ErrorCode ImageProcessingNativeBase::BlendOverlayWithDualLayerHd
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && sourceGainmap != nullptr && overlay != nullptr &&
         destinationImage != nullptr && destinationGainmap != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "parameter is null!");
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0,
-        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than 1.0!");
+    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     auto destPixelmap = destinationImage->GetInnerPixelmap();
     auto destGainmapPixelmap = destinationGainmap->GetInnerPixelmap();
     return BlendOverlayWithDualLayerHdr(sourceImage->GetInnerPixelmap(), sourceGainmap->GetInnerPixelmap(),
@@ -138,8 +138,8 @@ ImageProcessing_ErrorCode ImageProcessingNativeBase::BlendOverlayWithSingleLayer
 {
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && overlay != nullptr && destinationImage != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "parameter is null!");
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0,
-        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than 1.0!");
+    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     auto destPixelmap = destinationImage->GetInnerPixelmap();
     return BlendOverlayWithSingleLayerHdr(sourceImage->GetInnerPixelmap(), overlay->GetInnerPixelmap(),
         hdrBrightnessRatio, destPixelmap);

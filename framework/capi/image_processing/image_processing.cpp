@@ -186,8 +186,8 @@ ImageProcessing_ErrorCode OH_ImageProcessing_BlendOverlayWithDualLayerHdr(OH_Ima
 {
     CHECK_AND_RETURN_RET_LOG(ImageProcessingUtils::IsSystemApp(), IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED,
         "BLEND_OVERLAY is a system API, non-system app is not permitted!");
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0,
-        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than 1.0!");
+    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     return CallImageProcessing(imageProcessor, [&sourceImage, &sourceGainmap, &overlay, &hdrBrightnessRatio,
         &destinationImage, &destinationGainmap](std::shared_ptr<IImageProcessingNative>& obj) {
         return obj->BlendOverlayWithDualLayerHdr(sourceImage, sourceGainmap, overlay, hdrBrightnessRatio,
@@ -201,8 +201,8 @@ ImageProcessing_ErrorCode OH_ImageProcessing_BlendOverlayWithSingleLayerHdr(OH_I
 {
     CHECK_AND_RETURN_RET_LOG(ImageProcessingUtils::IsSystemApp(), IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED,
         "BLEND_OVERLAY is a system API, non-system app is not permitted!");
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0,
-        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than 1.0!");
+    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     return CallImageProcessing(imageProcessor, [&sourceImage, &overlay, &hdrBrightnessRatio,
         &destinationImage](std::shared_ptr<IImageProcessingNative>& obj) {
         return obj->BlendOverlayWithSingleLayerHdr(sourceImage, overlay, hdrBrightnessRatio, destinationImage);

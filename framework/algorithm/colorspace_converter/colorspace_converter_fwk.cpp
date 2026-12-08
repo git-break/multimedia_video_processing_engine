@@ -189,8 +189,8 @@ VPEAlgoErrCode ColorSpaceConverterFwk::BlendOverlayWithDualLayerHdr(const sptr<S
     CHECK_AND_RETURN_RET_LOG((inputSdrImage != nullptr) && (inputGainmap != nullptr) && (overlay != nullptr) &&
         (outputSdrImage != nullptr) && (outputGainmap != nullptr),
         VPE_ALGO_ERR_INVALID_VAL, "Input or output is nullptr");
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0,
-        VPE_ALGO_ERR_INVALID_VAL, "hdrBrightnessRatio must be greater than 1.0");
+    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
+        VPE_ALGO_ERR_INVALID_VAL, "hdrBrightnessRatio must be greater than or equal to 1.0");
  
     VPEAlgoErrCode ret = Init(inputSdrImage, outputSdrImage, context);
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, ret, "Init failed, ret: %{public}d", ret);
@@ -213,8 +213,8 @@ VPEAlgoErrCode ColorSpaceConverterFwk::BlendOverlayWithSingleLayerHdr(const sptr
     CHECK_AND_RETURN_RET_LOG(parameter_ != std::nullopt, VPE_ALGO_ERR_INVALID_VAL, "Parameter is not set");
     CHECK_AND_RETURN_RET_LOG((inputImage != nullptr) && (overlay != nullptr) && (outputImage != nullptr),
         VPE_ALGO_ERR_INVALID_VAL, "Input or output is nullptr");
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0,
-        VPE_ALGO_ERR_INVALID_VAL, "hdrBrightnessRatio must be greater than 1.0");
+    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
+        VPE_ALGO_ERR_INVALID_VAL, "hdrBrightnessRatio must be greater than or equal to 1.0");
  
     VPEAlgoErrCode ret = Init(inputImage, outputImage, context);
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, ret, "Init failed, ret: %{public}d", ret);

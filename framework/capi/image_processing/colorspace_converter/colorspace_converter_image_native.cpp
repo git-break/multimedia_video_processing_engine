@@ -192,8 +192,8 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::BlendOverlayWithDualLa
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && sourceGainmap != nullptr && overlay != nullptr &&
         destinationImage != nullptr && destinationGainmap != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0,
-        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than 1.0!");
+    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     sptr<SurfaceBuffer> sourceImageSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> sourceGainmapSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> overlaySurfaceBuffer = nullptr;
@@ -229,8 +229,8 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::BlendOverlayWithSingle
         "BlendOverlayWithSingleLayerHdr image is not initialized!");
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && overlay != nullptr && destinationImage != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio > 1.0,
-        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than 1.0!");
+    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     sptr<SurfaceBuffer> sourceImageSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> overlaySurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> destinationImageSurfaceBuffer = nullptr;

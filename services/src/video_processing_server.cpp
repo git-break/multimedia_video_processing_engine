@@ -179,7 +179,7 @@ ErrCode VideoProcessingServer::BlendOverlayWithSingleLayerHdr(int64_t clientID,
     CHECK_AND_RETURN_RET_LOG(input.sourceImage.surfacebuffer != nullptr &&
         input.overlay.surfacebuffer != nullptr && output.destinationImage.surfacebuffer != nullptr,
         VPE_ALGO_ERR_INVALID_PARAM, "Invalid input: input or output is null!");
-    CHECK_AND_RETURN_RET_LOG(input.hdrBrightnessRatio > 1.0,
+    CHECK_AND_RETURN_RET_LOG(input.hdrBrightnessRatio >= 1.0,
         VPE_ALGO_ERR_INVALID_PARAM, "Invalid hdrBrightnessRatio: %{public}f", input.hdrBrightnessRatio);
     return Execute(clientID,
         std::bind(&VpeAlgo::BlendOverlayWithSingleLayerHdr, _1, _2, input.sourceImage, input.overlay,
@@ -197,7 +197,7 @@ ErrCode VideoProcessingServer::BlendOverlayWithDualLayerHdr(int64_t clientID,
         input.sourceGainmap.surfacebuffer != nullptr && input.overlay.surfacebuffer != nullptr &&
         output.destinationImage.surfacebuffer != nullptr && output.destinationGainmap.surfacebuffer != nullptr,
         VPE_ALGO_ERR_INVALID_PARAM, "Invalid input: input or output is null!");
-    CHECK_AND_RETURN_RET_LOG(input.hdrBrightnessRatio > 1.0,
+    CHECK_AND_RETURN_RET_LOG(input.hdrBrightnessRatio >= 1.0,
         VPE_ALGO_ERR_INVALID_PARAM, "Invalid hdrBrightnessRatio: %{public}f", input.hdrBrightnessRatio);
     return Execute(clientID,
         std::bind(&VpeAlgo::BlendOverlayWithDualLayerHdr, _1, _2, input.sourceImage, input.sourceGainmap,
