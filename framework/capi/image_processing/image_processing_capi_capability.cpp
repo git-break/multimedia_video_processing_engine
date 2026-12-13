@@ -190,6 +190,48 @@ bool ImageProcessingCapiCapability::CheckDecompositionSupport(
     return isDecompositionSupported_(inputInfo, outputInfo);
 }
 
+namespace {
+bool ConvertOverlayInfo(const ImageProcessing_ColorSpaceInfo* info, ColorSpaceInfo& result)
+{
+    if (info == nullptr) {
+        return false;
+    }
+    auto pixel = IMAGE_FORMAT_MAP.find(static_cast<OHOS::Media::PixelFormat>(info->pixelFormat));
+    auto metadata = HDR_METADATA_TYPE_MAP.find(static_cast<ImagePixelmapHdrMetadataType>(info->metadataType));
+    auto color = COLORSPACE_MAP.find(static_cast<ImagePixelmapColorspace>(info->colorSpace));
+    if (pixel == IMAGE_FORMAT_MAP.end() || metadata == HDR_METADATA_TYPE_MAP.end() || color == COLORSPACE_MAP.end()) {
+        return false;
+    }
+    result.pixelFormat = pixel->second;
+    result.metadataType = metadata->second;
+    result.colorSpace = color->second;
+    return true;
+}
+} // namespace
+
+bool ImageProcessingCapiCapability::CheckBlendOverlaySupport(
+    const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
+    const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
+    const ImageProcessing_ColorSpaceInfo* overlayInfo,
+    const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
+    const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo)
+{
+    if (mLibHandle == nullptr || (sourceGainmapInfo == nullptr) != (destinationGainmapInfo == nullptr)) {
+        return false;
+    }
+    ColorSpaceInfo source {}, gain {}, foreground {}, destination {}, outGain {};
+    bool dual = sourceGainmapInfo != nullptr;
+    if (!ConvertOverlayInfo(sourceImageInfo, source) || !ConvertOverlayInfo(overlayInfo, foreground) ||
+        !ConvertOverlayInfo(destinationImageInfo, destination) ||
+        (dual && (!ConvertOverlayInfo(sourceGainmapInfo, gain) || !ConvertOverlayInfo(destinationGainmapInfo, outGain)))) {
+        return false;
+    }
+    using Query = bool (*)(const ColorSpaceInfo*, const ColorSpaceInfo*, const ColorSpaceInfo*,
+        const ColorSpaceInfo*, const ColorSpaceInfo*);
+    auto query = reinterpret_cast<Query>(dlsym(mLibHandle, "ImageProcessing_IsBlendOverlaySupported"));
+    return query && query(&source, dual ? &gain : nullptr, &foreground, &destination, dual ? &outGain : nullptr);
+}
+
 bool ImageProcessingCapiCapability::CheckMetadataGenerationSupport(
     const ImageProcessing_ColorSpaceInfo* sourceImageInfo)
 {

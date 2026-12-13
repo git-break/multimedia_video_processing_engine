@@ -449,6 +449,22 @@ bool ImageProcessing_IsDecompositionSupported(const ColorSpaceInfo inputInfo, co
     return flag;
 }
 
+bool ImageProcessing_IsBlendOverlaySupported(const ColorSpaceInfo* source, const ColorSpaceInfo* gain,
+    const ColorSpaceInfo* foreground, const ColorSpaceInfo* destination, const ColorSpaceInfo* outGain)
+{
+    if (!source || !foreground || !destination || (gain == nullptr) != (outGain == nullptr)) {
+        return false;
+    }
+    DynamicLibraryLease lease;
+    if (g_algoHandle == nullptr) {
+        return false;
+    }
+    // Optional vendor entry point. Both gainmaps are null for single-layer HDR.
+    using Query = decltype(&ImageProcessing_IsBlendOverlaySupported);
+    auto query = reinterpret_cast<Query>(dlsym(g_algoHandle, "VpeIsBlendOverlaySupported"));
+    return query && query(source, gain, foreground, destination, outGain);
+}
+
 bool ImageProcessing_IsMetadataGenerationSupported(const ColorSpaceInfo inputInfo)
 {
     FrameInfo inputFrameInfo;

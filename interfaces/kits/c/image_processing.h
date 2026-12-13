@@ -122,6 +122,30 @@ bool OH_ImageProcessing_IsDecompositionSupported(
     const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo);
 
 /**
+ * @brief Checks whether the device supports blending an SDR overlay image onto an HDR image.
+ *
+ * The overlay is an additional SDR image, such as a watermark or caption.
+ * Both single-layer and dual-layer HDR images can be queried.
+ *
+ * For single-layer HDR, pass NULL for both gainmap parameters. For dual-layer HDR, provide both gainmaps.
+ *
+ * @param sourceImageInfo Input HDR image or SDR base image description.
+ * @param sourceGainmapInfo Input gainmap description for dual-layer HDR.
+ * @param overlayInfo Color space, pixel format, and metadata type of the SDR overlay image.
+ * @param destinationImageInfo Output HDR image or SDR base image description.
+ * @param destinationGainmapInfo Output gainmap description for dual-layer HDR.
+ * @return true if the device supports this combination for the caller, false otherwise.
+ * @systemapi
+ * @since 26.1.0
+ */
+bool OH_ImageProcessing_IsBlendOverlaySupported(
+    const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
+    const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
+    const ImageProcessing_ColorSpaceInfo* overlayInfo,
+    const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
+    const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo);
+
+/**
  * @brief Query whether the image metadata generation is supported.
  *
  * @param sourceImageInfo Input image color space information pointer.
@@ -308,19 +332,20 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
     OH_PixelmapNative* sourceImage, OH_PixelmapNative* destinationImage);
 
 /**
- * @brief Blend overlay with dual-layer HDR image.
+ * @brief Blends an SDR overlay image onto a dual-layer HDR image.
  *
- * The function blends the overlay onto the dual-layer HDR image (SDR + gainmap) and generates the destinationImage
- * (SDR) and destinationGainmap. The hdrBrightnessRatio controls the HDR brightness of the overlay and it should be
- * greater than or equal to 1.0.
+ * The overlay is an additional SDR image, such as a watermark or caption.
+ * The resulting image retains the dual-layer HDR representation
+ * consisting of an SDR image and a gainmap.
  *
+ * @see OH_ImageProcessing_IsBlendOverlaySupported
  * @param imageProcessor An image processing instance pointer. The instance should be created with
  * type {@link IMAGE_PROCESSING_TYPE_BLEND_OVERLAY}.
  * @param sourceImage Input SDR image pointer.
  * @param sourceGainmap Input gainmap pointer.
- * @param overlay Input overlay image pointer. The overlay carries its own alpha.
- * @note Overlay denotes the foreground SDR image. The API does not select the Overlay blend mode.
- * @param hdrBrightnessRatio HDR brightness ratio applied to the overlay, should be greater than or equal to 1.0.
+ * @param overlay Pointer to the SDR overlay image.
+ * @param hdrBrightnessRatio Brightness multiplier applied only to the overlay image.
+ * Must be greater than or equal to 1.0.
  * @param destinationImage Output SDR image pointer.
  * @param destinationGainmap Output gainmap pointer.
  * @return {@link IMAGE_PROCESSING_SUCCESS} if processing image is successful. \n
@@ -340,17 +365,18 @@ ImageProcessing_ErrorCode OH_ImageProcessing_BlendOverlayWithDualLayerHdr(OH_Ima
     double hdrBrightnessRatio, OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap);
  
 /**
- * @brief Blend overlay with single-layer HDR image.
+ * @brief Blends an SDR overlay image onto a single-layer HDR image.
  *
- * The function blends the overlay onto the single-layer HDR image and generates the destinationImage (HDR).
- * The hdrBrightnessRatio controls the HDR brightness of the overlay and it should be greater than or equal to 1.0.
+ * The overlay is an additional SDR image, such as a watermark or caption.
+ * The resulting image retains the single-layer HDR representation.
  *
+ * @see OH_ImageProcessing_IsBlendOverlaySupported
  * @param imageProcessor An image processing instance pointer. The instance should be created with
  * type {@link IMAGE_PROCESSING_TYPE_BLEND_OVERLAY}.
  * @param sourceImage Input HDR image pointer.
- * @param overlay Input overlay image pointer. The overlay carries its own alpha.
- * @note Overlay denotes the foreground SDR image. The API does not select the Overlay blend mode.
- * @param hdrBrightnessRatio HDR brightness ratio applied to the overlay, should be greater than or equal to 1.0.
+ * @param overlay Pointer to the SDR overlay image.
+ * @param hdrBrightnessRatio Brightness multiplier applied only to the overlay image.
+ * Must be greater than or equal to 1.0.
  * @param destinationImage Output HDR image pointer.
  * @return {@link IMAGE_PROCESSING_SUCCESS} if processing image is successful. \n
  * {@link IMAGE_PROCESSING_ERROR_INVALID_INSTANCE} if instance is null or not an image processing instance. \n

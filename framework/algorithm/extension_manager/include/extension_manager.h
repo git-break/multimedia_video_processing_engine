@@ -181,6 +181,8 @@ private:
         const ColorSpaceInfo outputInfo);
     extern "C" bool ImageProcessing_IsDecompositionSupported(const ColorSpaceInfo inputInfo,
         const ColorSpaceInfo outputInfo);
+    extern "C" bool ImageProcessing_IsBlendOverlaySupported(const ColorSpaceInfo* source, const ColorSpaceInfo* gain,
+        const ColorSpaceInfo* foreground, const ColorSpaceInfo* destination, const ColorSpaceInfo* outGain);
     extern "C" bool ImageProcessing_IsMetadataGenerationSupported(const ColorSpaceInfo inputInfo);
 } // namespace Extension
 } // namespace VideoProcessingEngine

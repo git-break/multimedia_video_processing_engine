@@ -96,6 +96,25 @@ bool OH_ImageProcessing_IsDecompositionSupported(
     return flag;
 }
 
+bool OH_ImageProcessing_IsBlendOverlaySupported(
+    const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
+    const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
+    const ImageProcessing_ColorSpaceInfo* overlayInfo,
+    const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
+    const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo)
+{
+    if (sourceImageInfo == nullptr || overlayInfo == nullptr || destinationImageInfo == nullptr ||
+        (sourceGainmapInfo == nullptr) != (destinationGainmapInfo == nullptr) || !ImageProcessingUtils::IsSystemApp()) {
+        return false;
+    }
+    auto& capability = ImageProcessingCapiCapability::Get();
+    capability.LoadLibrary();
+    bool supported = capability.CheckBlendOverlaySupport(sourceImageInfo, sourceGainmapInfo, overlayInfo,
+        destinationImageInfo, destinationGainmapInfo);
+    capability.UnloadLibrary();
+    return supported;
+}
+
 bool OH_ImageProcessing_IsMetadataGenerationSupported(const ImageProcessing_ColorSpaceInfo* sourceImageInfo)
 {
     ImageProcessingCapiCapability::Get().LoadLibrary();
