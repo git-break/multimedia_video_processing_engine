@@ -122,7 +122,7 @@ public:
     virtual VPEAlgoErrCode BlendOverlayWithDualLayerHdr(const sptr<SurfaceBuffer> &inputSdrImage,
         const sptr<SurfaceBuffer> &inputGainmap, const sptr<SurfaceBuffer> &overlay, double hdrBrightnessRatio,
         const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) = 0;
- 
+
     /* *
      * @brief 用于单层HDR图片的Overlay Blend。输出为新单层HDR图片。
      * @syscap

@@ -40,9 +40,9 @@ public:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy) = 0;
     virtual int DecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) = 0;
-    virtual int BlendOverlayWithSingleLayerHdr(uint64_t clientID, const SurfaceBufferInfo& inputImage,
+    virtual int BlendOverlayWithSingleLayerHdr(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         const SurfaceBufferInfo& overlay, double hdrBrightnessRatio, SurfaceBufferInfo& outputImage) = 0;
-    virtual int BlendOverlayWithDualLayerHdr(uint64_t clientID, const SurfaceBufferInfo& inputSdrImage,
+    virtual int BlendOverlayWithDualLayerHdr(uint32_t clientID, const SurfaceBufferInfo& inputSdrImage,
         const SurfaceBufferInfo& inputGainmap, const SurfaceBufferInfo& overlay, double hdrBrightnessRatio,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) = 0;
 

@@ -22,9 +22,7 @@
 #include <iservice_registry.h>
 #include <system_ability_definition.h>
 
-#include "accesstoken_kit.h"
 #include "algorithm_errors.h"
-#include "ipc_skeleton.h"
 #include "surface_buffer.h"
 #include "vpe_model_path.h"
 #include "vpe_sa_constants.h"
@@ -169,40 +167,53 @@ ErrCode VideoProcessingServer::DecomposeImage(int32_t clientID, const SurfaceBuf
         std::bind(&VpeAlgo::DecomposeImage, _1, _2, inputImage, outputSdrImage, outputGainmap), VPE_LOG_INFO);
 }
 
-ErrCode VideoProcessingServer::BlendOverlayWithSingleLayerHdr(int64_t clientID,
-    const OverlayForSingleLayerHdrInputInfo& input, OverlayForSingleLayerHdrOutputInfo& output)
+ErrCode VideoProcessingServer::BlendOverlayWithSingleLayerHdr(int32_t clientID, const HdrImage& input,
+    const OverlayInfo& overlay, HdrImage& output)
 {
-    CHECK_AND_RETURN_RET_LOG(
-        OHOS::Security::AccessToken::AccessTokenKit::IsSystemAppByFullTokenID(
-            OHOS::IPCSkeleton::GetCallingFullTokenID()),
-            VPE_ALGO_ERR_INVALID_OPERATION, "No permission!");
-    CHECK_AND_RETURN_RET_LOG(input.sourceImage.surfacebuffer != nullptr &&
-        input.overlay.surfacebuffer != nullptr && output.destinationImage.surfacebuffer != nullptr,
-        VPE_ALGO_ERR_INVALID_PARAM, "Invalid input: input or output is null!");
-    CHECK_AND_RETURN_RET_LOG(input.hdrBrightnessRatio >= 1.0,
-        VPE_ALGO_ERR_INVALID_PARAM, "Invalid hdrBrightnessRatio: %{public}f", input.hdrBrightnessRatio);
-    return Execute(clientID,
-        std::bind(&VpeAlgo::BlendOverlayWithSingleLayerHdr, _1, _2, input.sourceImage, input.overlay,
-        input.hdrBrightnessRatio, std::ref(output.destinationImage)), VPE_LOG_INFO);
+    CHECK_AND_RETURN_RET_LOG(CheckOverlayPermission() == VPE_ALGO_ERR_OK,
+        VPE_ALGO_ERR_INVALID_OPERATION, "No permission!");
+    constexpr auto type = HdrImage::Type::SINGLE;
+    CHECK_AND_RETURN_RET_LOG(input.IsValid(type) && output.IsValid(type) && overlay.sdr != nullptr &&
+        overlay.hdrBrightnessRatio >= 1.0, VPE_ALGO_ERR_INVALID_PARAM, "Invalid overlay arguments");
+    SurfaceBufferInfo source;
+    SurfaceBufferInfo layer;
+    SurfaceBufferInfo dest;
+    source.surfacebuffer = input.images[0];
+    layer.surfacebuffer = overlay.sdr;
+    dest.surfacebuffer = output.images[0];
+    return Execute(clientID, [&](AlgoPtr& algorithm, uint32_t id) {
+        auto result = algorithm->BlendOverlayWithSingleLayerHdr(id, source, layer,
+            overlay.hdrBrightnessRatio, dest);
+        output.images[0] = dest.surfacebuffer;
+        return result;
+    }, VPE_LOG_INFO);
 }
- 
-ErrCode VideoProcessingServer::BlendOverlayWithDualLayerHdr(int64_t clientID,
-    const OverlayForDualLayerHdrInputInfo& input, OverlayForDualLayerHdrOutputInfo& output)
+
+ErrCode VideoProcessingServer::BlendOverlayWithDualLayerHdr(int32_t clientID, const HdrImage& input,
+    const OverlayInfo& overlay, HdrImage& output)
 {
-    CHECK_AND_RETURN_RET_LOG(
-        OHOS::Security::AccessToken::AccessTokenKit::IsSystemAppByFullTokenID(
-            OHOS::IPCSkeleton::GetCallingFullTokenID()),
-            VPE_ALGO_ERR_INVALID_OPERATION, "No permission!");
-    CHECK_AND_RETURN_RET_LOG(input.sourceImage.surfacebuffer != nullptr &&
-        input.sourceGainmap.surfacebuffer != nullptr && input.overlay.surfacebuffer != nullptr &&
-        output.destinationImage.surfacebuffer != nullptr && output.destinationGainmap.surfacebuffer != nullptr,
-        VPE_ALGO_ERR_INVALID_PARAM, "Invalid input: input or output is null!");
-    CHECK_AND_RETURN_RET_LOG(input.hdrBrightnessRatio >= 1.0,
-        VPE_ALGO_ERR_INVALID_PARAM, "Invalid hdrBrightnessRatio: %{public}f", input.hdrBrightnessRatio);
-    return Execute(clientID,
-        std::bind(&VpeAlgo::BlendOverlayWithDualLayerHdr, _1, _2, input.sourceImage, input.sourceGainmap,
-        input.overlay, input.hdrBrightnessRatio, std::ref(output.destinationImage),
-        std::ref(output.destinationGainmap)), VPE_LOG_INFO);
+    CHECK_AND_RETURN_RET_LOG(CheckOverlayPermission() == VPE_ALGO_ERR_OK,
+        VPE_ALGO_ERR_INVALID_OPERATION, "No permission!");
+    constexpr auto type = HdrImage::Type::DUAL;
+    CHECK_AND_RETURN_RET_LOG(input.IsValid(type) && output.IsValid(type) && overlay.sdr != nullptr &&
+        overlay.hdrBrightnessRatio >= 1.0, VPE_ALGO_ERR_INVALID_PARAM, "Invalid overlay arguments");
+    SurfaceBufferInfo source;
+    SurfaceBufferInfo layer;
+    SurfaceBufferInfo dest;
+    source.surfacebuffer = input.images[0];
+    layer.surfacebuffer = overlay.sdr;
+    dest.surfacebuffer = output.images[0];
+    SurfaceBufferInfo gain;
+    SurfaceBufferInfo outGain;
+    gain.surfacebuffer = input.images[1];
+    outGain.surfacebuffer = output.images[1];
+    return Execute(clientID, [&](AlgoPtr& algorithm, uint32_t id) {
+        auto result = algorithm->BlendOverlayWithDualLayerHdr(id, source, gain, layer,
+            overlay.hdrBrightnessRatio, dest, outGain);
+        output.images[0] = dest.surfacebuffer;
+        output.images[1] = outGain.surfacebuffer;
+        return result;
+    }, VPE_LOG_INFO);
 }
 
 void VideoProcessingServer::UnloadVideoProcessingSA()

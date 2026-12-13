@@ -191,14 +191,14 @@ VPEAlgoErrCode ColorSpaceConverterFwk::BlendOverlayWithDualLayerHdr(const sptr<S
         VPE_ALGO_ERR_INVALID_VAL, "Input or output is nullptr");
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
         VPE_ALGO_ERR_INVALID_VAL, "hdrBrightnessRatio must be greater than or equal to 1.0");
- 
+
     VPEAlgoErrCode ret = Init(inputSdrImage, outputSdrImage, context);
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, ret, "Init failed, ret: %{public}d", ret);
- 
+
     ret = impl_->SetParameter(*parameter_);
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, VPE_ALGO_ERR_OPERATION_NOT_SUPPORTED,
         "Set parameter failed, ret: %{public}d", ret);
- 
+
     VPE_SYNC_TRACE;
     ret = impl_->BlendOverlayWithDualLayerHdr(inputSdrImage, inputGainmap, overlay, hdrBrightnessRatio,
         outputSdrImage, outputGainmap);
@@ -206,7 +206,7 @@ VPEAlgoErrCode ColorSpaceConverterFwk::BlendOverlayWithDualLayerHdr(const sptr<S
         "Blend overlay with dual layer hdr failed, ret: %{public}d", ret);
     return VPE_ALGO_ERR_OK;
 }
- 
+
 VPEAlgoErrCode ColorSpaceConverterFwk::BlendOverlayWithSingleLayerHdr(const sptr<SurfaceBuffer> &inputImage,
     const sptr<SurfaceBuffer> &overlay, double hdrBrightnessRatio, const sptr<SurfaceBuffer> &outputImage)
 {
@@ -215,14 +215,14 @@ VPEAlgoErrCode ColorSpaceConverterFwk::BlendOverlayWithSingleLayerHdr(const sptr
         VPE_ALGO_ERR_INVALID_VAL, "Input or output is nullptr");
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
         VPE_ALGO_ERR_INVALID_VAL, "hdrBrightnessRatio must be greater than or equal to 1.0");
- 
+
     VPEAlgoErrCode ret = Init(inputImage, outputImage, context);
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, ret, "Init failed, ret: %{public}d", ret);
- 
+
     ret = impl_->SetParameter(*parameter_);
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, VPE_ALGO_ERR_OPERATION_NOT_SUPPORTED,
         "Set parameter failed, ret: %{public}d", ret);
- 
+
     VPE_SYNC_TRACE;
     ret = impl_->BlendOverlayWithSingleLayerHdr(inputImage, overlay, hdrBrightnessRatio, outputImage);
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, VPE_ALGO_ERR_UNKNOWN,

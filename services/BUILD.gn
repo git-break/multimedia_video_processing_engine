@@ -131,6 +131,7 @@ ohos_shared_library("videoprocessingservice") {
   output_values = get_target_outputs(":videoprocessingservice_interface")
   sources = [
     "src/video_processing_server.cpp",
+    "src/overlay_permission.cpp",
   ]
   sources += filter_include(output_values, [ "*.cpp" ])
   defines = [ "AMS_LOG_TAG = \"VideoProcessingService\"" ]

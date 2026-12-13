@@ -12,163 +12,91 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
-#include "overlay_for_single_layer_hdr_input_info.h"
-#include "overlay_for_single_layer_hdr_output_info.h"
-#include "overlay_for_dual_layer_hdr_input_info.h"
-#include "overlay_for_dual_layer_hdr_output_info.h"
- 
-#include "vpe_log.h"
- 
-using namespace OHOS;
- 
+
+#include "overlay_info.h"
+#include "hdr_image.h"
+#include <memory>
+#include "message_parcel.h"
+
+namespace OHOS {
 namespace {
-// Helper to marshal a nested SurfaceBufferInfo. Marshalling requires a non-null surfacebuffer;
-// SurfaceBufferInfo::Marshalling returns false when surfacebuffer is null, so guard accordingly.
-bool WriteSurfaceBufferInfo(Parcel &parcel, const SurfaceBufferInfo &info)
+bool WriteBuffer(Parcel &parcel, const sptr<SurfaceBuffer> &buffer)
 {
-    // SurfaceBufferInfo::Marshalling returns false when surfacebuffer is null. To allow IPC transfer
-    // of structures that may have null buffer (e.g. output structures filled by server), write a
-    // presence flag first.
-    bool hasBuffer = info.surfacebuffer != nullptr;
-    if (!parcel.WriteBool(hasBuffer)) {
-        VPE_LOGE("Write hasBuffer failed");
-        return false;
-    }
-    if (!hasBuffer) {
-        return true;
-    }
-    return info.Marshalling(parcel);
+    return buffer != nullptr &&
+        buffer->WriteToMessageParcel(static_cast<MessageParcel&>(parcel)) == GSERROR_OK;
 }
- 
-bool ReadSurfaceBufferInfo(Parcel &parcel, SurfaceBufferInfo &info)
+
+bool ReadBuffer(Parcel &parcel, sptr<SurfaceBuffer> &buffer)
 {
-    bool hasBuffer = false;
-    if (!parcel.ReadBool(hasBuffer)) {
-        VPE_LOGE("Read hasBuffer failed");
-        return false;
-    }
-    if (!hasBuffer) {
-        return true;
-    }
-    return info.ReadFromParcel(parcel);
+    buffer = SurfaceBuffer::Create();
+    return buffer != nullptr &&
+        buffer->ReadFromMessageParcel(static_cast<MessageParcel&>(parcel)) == GSERROR_OK;
+}
+
+template<class T>
+T *ReadInfo(Parcel &parcel)
+{
+    std::unique_ptr<T> info(new (std::nothrow) T());
+    return info && info->ReadFromParcel(parcel) ? info.release() : nullptr;
 }
 } // namespace
- 
-// ===== OverlayForSingleLayerHdrInputInfo =====
-bool OverlayForSingleLayerHdrInputInfo::ReadFromParcel(Parcel &parcel)
+
+bool OverlayInfo::Marshalling(Parcel &parcel) const
 {
-    bool ret = ReadSurfaceBufferInfo(parcel, sourceImage) && ReadSurfaceBufferInfo(parcel, overlay) &&
-        parcel.ReadDouble(hdrBrightnessRatio);
-    CHECK_AND_RETURN_RET_LOG(ret, false, "Read OverlayForSingleLayerHdrInputInfo from parcel failed");
+    return hdrBrightnessRatio >= 1.0 && parcel.WriteDouble(hdrBrightnessRatio) && WriteBuffer(parcel, sdr);
+}
+
+bool OverlayInfo::ReadFromParcel(Parcel &parcel)
+{
+    return parcel.ReadDouble(hdrBrightnessRatio) && hdrBrightnessRatio >= 1.0 && ReadBuffer(parcel, sdr);
+}
+
+OverlayInfo *OverlayInfo::Unmarshalling(Parcel &parcel)
+{
+    return ReadInfo<OverlayInfo>(parcel);
+}
+
+bool HdrImage::IsValid(Type expected) const
+{
+    if (type != expected || (type != Type::SINGLE && type != Type::DUAL) ||
+        images.size() != static_cast<size_t>(type)) {
+        return false;
+    }
+    return images[0] != nullptr && (type == Type::SINGLE || images[1] != nullptr);
+}
+
+bool HdrImage::Marshalling(Parcel &parcel) const
+{
+    if (!IsValid(type) || !parcel.WriteUint32(static_cast<uint32_t>(type))) {
+        return false;
+    }
+    for (const auto &image : images) {
+        if (!WriteBuffer(parcel, image)) {
+            return false;
+        }
+    }
     return true;
 }
- 
-bool OverlayForSingleLayerHdrInputInfo::Marshalling(Parcel &parcel) const
+
+bool HdrImage::ReadFromParcel(Parcel &parcel)
 {
-    bool ret = WriteSurfaceBufferInfo(parcel, sourceImage) && WriteSurfaceBufferInfo(parcel, overlay) &&
-        parcel.WriteDouble(hdrBrightnessRatio);
-    CHECK_AND_RETURN_RET_LOG(ret, false, "Write OverlayForSingleLayerHdrInputInfo to parcel failed");
+    uint32_t count = 0;
+    if (!parcel.ReadUint32(count) || (count != 1 && count != 2)) {
+        return false;
+    }
+    std::vector<sptr<SurfaceBuffer>> buffers(count);
+    for (auto &image : buffers) {
+        if (!ReadBuffer(parcel, image)) {
+            return false;
+        }
+    }
+    type = static_cast<Type>(count);
+    images.swap(buffers);
     return true;
 }
- 
-OverlayForSingleLayerHdrInputInfo *OverlayForSingleLayerHdrInputInfo::Unmarshalling(Parcel &parcel)
+
+HdrImage *HdrImage::Unmarshalling(Parcel &parcel)
 {
-    OverlayForSingleLayerHdrInputInfo *info = new (std::nothrow) OverlayForSingleLayerHdrInputInfo();
-    if (info == nullptr) [[unlikely]] {
-        return nullptr;
-    }
-    if (!info->ReadFromParcel(parcel)) [[unlikely]] {
-        delete info;
-        return nullptr;
-    }
-    return info;
+    return ReadInfo<HdrImage>(parcel);
 }
- 
-// ===== OverlayForSingleLayerHdrOutputInfo =====
-bool OverlayForSingleLayerHdrOutputInfo::ReadFromParcel(Parcel &parcel)
-{
-    bool ret = ReadSurfaceBufferInfo(parcel, destinationImage);
-    CHECK_AND_RETURN_RET_LOG(ret, false, "Read OverlayForSingleLayerHdrOutputInfo from parcel failed");
-    return true;
-}
- 
-bool OverlayForSingleLayerHdrOutputInfo::Marshalling(Parcel &parcel) const
-{
-    bool ret = WriteSurfaceBufferInfo(parcel, destinationImage);
-    CHECK_AND_RETURN_RET_LOG(ret, false, "Write OverlayForSingleLayerHdrOutputInfo to parcel failed");
-    return true;
-}
- 
-OverlayForSingleLayerHdrOutputInfo *OverlayForSingleLayerHdrOutputInfo::Unmarshalling(Parcel &parcel)
-{
-    OverlayForSingleLayerHdrOutputInfo *info = new (std::nothrow) OverlayForSingleLayerHdrOutputInfo();
-    if (info == nullptr) [[unlikely]] {
-        return nullptr;
-    }
-    if (!info->ReadFromParcel(parcel)) [[unlikely]] {
-        delete info;
-        return nullptr;
-    }
-    return info;
-}
- 
-// ===== OverlayForDualLayerHdrInputInfo =====
-bool OverlayForDualLayerHdrInputInfo::ReadFromParcel(Parcel &parcel)
-{
-    bool ret = ReadSurfaceBufferInfo(parcel, sourceImage) && ReadSurfaceBufferInfo(parcel, sourceGainmap) &&
-        ReadSurfaceBufferInfo(parcel, overlay) && parcel.ReadDouble(hdrBrightnessRatio);
-    CHECK_AND_RETURN_RET_LOG(ret, false, "Read OverlayForDualLayerHdrInputInfo from parcel failed");
-    return true;
-}
- 
-bool OverlayForDualLayerHdrInputInfo::Marshalling(Parcel &parcel) const
-{
-    bool ret = WriteSurfaceBufferInfo(parcel, sourceImage) && WriteSurfaceBufferInfo(parcel, sourceGainmap) &&
-        WriteSurfaceBufferInfo(parcel, overlay) && parcel.WriteDouble(hdrBrightnessRatio);
-    CHECK_AND_RETURN_RET_LOG(ret, false, "Write OverlayForDualLayerHdrInputInfo to parcel failed");
-    return true;
-}
- 
-OverlayForDualLayerHdrInputInfo *OverlayForDualLayerHdrInputInfo::Unmarshalling(Parcel &parcel)
-{
-    OverlayForDualLayerHdrInputInfo *info = new (std::nothrow) OverlayForDualLayerHdrInputInfo();
-    if (info == nullptr) [[unlikely]] {
-        return nullptr;
-    }
-    if (!info->ReadFromParcel(parcel)) [[unlikely]] {
-        delete info;
-        return nullptr;
-    }
-    return info;
-}
- 
-// ===== OverlayForDualLayerHdrOutputInfo =====
-bool OverlayForDualLayerHdrOutputInfo::ReadFromParcel(Parcel &parcel)
-{
-    bool ret = ReadSurfaceBufferInfo(parcel, destinationImage) &&
-        ReadSurfaceBufferInfo(parcel, destinationGainmap);
-    CHECK_AND_RETURN_RET_LOG(ret, false, "Read OverlayForDualLayerHdrOutputInfo from parcel failed");
-    return true;
-}
- 
-bool OverlayForDualLayerHdrOutputInfo::Marshalling(Parcel &parcel) const
-{
-    bool ret = WriteSurfaceBufferInfo(parcel, destinationImage) &&
-        WriteSurfaceBufferInfo(parcel, destinationGainmap);
-    CHECK_AND_RETURN_RET_LOG(ret, false, "Write OverlayForDualLayerHdrOutputInfo to parcel failed");
-    return true;
-}
- 
-OverlayForDualLayerHdrOutputInfo *OverlayForDualLayerHdrOutputInfo::Unmarshalling(Parcel &parcel)
-{
-    OverlayForDualLayerHdrOutputInfo *info = new (std::nothrow) OverlayForDualLayerHdrOutputInfo();
-    if (info == nullptr) [[unlikely]] {
-        return nullptr;
-    }
-    if (!info->ReadFromParcel(parcel)) [[unlikely]] {
-        delete info;
-        return nullptr;
-    }
-    return info;
-}
+} // namespace OHOS

@@ -319,6 +319,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
  * @param sourceImage Input SDR image pointer.
  * @param sourceGainmap Input gainmap pointer.
  * @param overlay Input overlay image pointer. The overlay carries its own alpha.
+ * @note Overlay denotes the foreground SDR image. The API does not select the Overlay blend mode.
  * @param hdrBrightnessRatio HDR brightness ratio applied to the overlay, should be greater than or equal to 1.0.
  * @param destinationImage Output SDR image pointer.
  * @param destinationGainmap Output gainmap pointer.
@@ -348,6 +349,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_BlendOverlayWithDualLayerHdr(OH_Ima
  * type {@link IMAGE_PROCESSING_TYPE_BLEND_OVERLAY}.
  * @param sourceImage Input HDR image pointer.
  * @param overlay Input overlay image pointer. The overlay carries its own alpha.
+ * @note Overlay denotes the foreground SDR image. The API does not select the Overlay blend mode.
  * @param hdrBrightnessRatio HDR brightness ratio applied to the overlay, should be greater than or equal to 1.0.
  * @param destinationImage Output HDR image pointer.
  * @return {@link IMAGE_PROCESSING_SUCCESS} if processing image is successful. \n

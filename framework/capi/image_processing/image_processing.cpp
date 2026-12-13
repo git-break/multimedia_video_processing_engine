@@ -194,7 +194,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_BlendOverlayWithDualLayerHdr(OH_Ima
             destinationImage, destinationGainmap);
     });
 }
- 
+
 ImageProcessing_ErrorCode OH_ImageProcessing_BlendOverlayWithSingleLayerHdr(OH_ImageProcessing* imageProcessor,
     OH_PixelmapNative* sourceImage, OH_PixelmapNative* overlay, double hdrBrightnessRatio,
     OH_PixelmapNative* destinationImage)

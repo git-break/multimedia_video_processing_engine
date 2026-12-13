@@ -41,9 +41,9 @@ public:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy) final;
     int DecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
-    int BlendOverlayWithSingleLayerHdr(uint64_t clientID, const SurfaceBufferInfo& inputImage,
+    int BlendOverlayWithSingleLayerHdr(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         const SurfaceBufferInfo& overlay, double hdrBrightnessRatio, SurfaceBufferInfo& outputImage) final;
-    int BlendOverlayWithDualLayerHdr(uint64_t clientID, const SurfaceBufferInfo& inputSdrImage,
+    int BlendOverlayWithDualLayerHdr(uint32_t clientID, const SurfaceBufferInfo& inputSdrImage,
         const SurfaceBufferInfo& inputGainmap, const SurfaceBufferInfo& overlay, double hdrBrightnessRatio,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
 
@@ -95,9 +95,9 @@ protected:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy);
     virtual int DoDecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap);
-    virtual int DoBlendOverlayWithSingleLayerHdr(uint64_t clientID, const SurfaceBufferInfo& inputImage,
+    virtual int DoBlendOverlayWithSingleLayerHdr(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         const SurfaceBufferInfo& overlay, double hdrBrightnessRatio, SurfaceBufferInfo& outputImage);
-    virtual int DoBlendOverlayWithDualLayerHdr(uint64_t clientID, const SurfaceBufferInfo& inputSdrImage,
+    virtual int DoBlendOverlayWithDualLayerHdr(uint32_t clientID, const SurfaceBufferInfo& inputSdrImage,
         const SurfaceBufferInfo& inputGainmap, const SurfaceBufferInfo& overlay, double hdrBrightnessRatio,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap);
 

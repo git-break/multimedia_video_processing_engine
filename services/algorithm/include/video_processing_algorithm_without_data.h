@@ -35,9 +35,9 @@ public:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy) final;
     int DoDecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
-    int DoBlendOverlayWithSingleLayerHdr(uint64_t clientID, const SurfaceBufferInfo& inputImage,
+    int DoBlendOverlayWithSingleLayerHdr(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         const SurfaceBufferInfo& overlay, double hdrBrightnessRatio, SurfaceBufferInfo& outputImage) final;
-    int DoBlendOverlayWithDualLayerHdr(uint64_t clientID, const SurfaceBufferInfo& inputSdrImage,
+    int DoBlendOverlayWithDualLayerHdr(uint32_t clientID, const SurfaceBufferInfo& inputSdrImage,
         const SurfaceBufferInfo& inputGainmap, const SurfaceBufferInfo& overlay, double hdrBrightnessRatio,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
 

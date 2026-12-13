@@ -12,13 +12,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
-#ifndef OVERLAY_INFO_H
-#define OVERLAY_INFO_H
- 
-#include "overlay_for_single_layer_hdr_input_info.h"
-#include "overlay_for_single_layer_hdr_output_info.h"
-#include "overlay_for_dual_layer_hdr_input_info.h"
-#include "overlay_for_dual_layer_hdr_output_info.h"
- 
-#endif // OVERLAY_INFO_H
+
+#ifndef VPE_OVERLAY_INFO_H
+#define VPE_OVERLAY_INFO_H
+
+#include <vector>
+#include "parcel.h"
+#include "surface_buffer.h"
+
+namespace OHOS {
+struct OverlayInfo : public Parcelable {
+    sptr<SurfaceBuffer> sdr;
+    double hdrBrightnessRatio {1.0};
+
+    bool ReadFromParcel(Parcel &parcel);
+    bool Marshalling(Parcel &parcel) const override;
+    static OverlayInfo *Unmarshalling(Parcel &parcel);
+};
+} // namespace OHOS
+#endif // VPE_OVERLAY_INFO_H

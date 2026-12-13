@@ -246,7 +246,6 @@ ohos_shared_library("videoprocessingengine") {
     "bounds_checking_function:libsec_shared",
     "egl:libEGL",
     "opengles:libGLES",
-    "access_token:libaccesstoken_sdk",
   ]
 
   subsystem_name = "multimedia"
@@ -357,7 +356,6 @@ ohos_shared_library("image_processing") {
     "media_foundation:media_foundation",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
-    "access_token:libaccesstoken_sdk",
   ]
 
   innerapi_tags = [ "ndk" ]
@@ -398,7 +396,7 @@ ohos_shared_library("video_processing") {
     "$CAPI_VIDEO_COLORSPACE_CONVERTER_DIR/include/",
     "$CAPI_VIDEO_METADATA_GENERATOR_DIR/include/",
     "$VIDEO_PROCESSING_ENGINE_ROOT_DIR/services/include",
-    "${target_gen_dir}/../services/", 
+    "${target_gen_dir}/../services/",
   ]
 
   sources = [
@@ -553,9 +551,9 @@ ohos_shared_library("videoprocessing_napi") {
     cfi_vcall_icall_only = true
     debug = false
   }
- 
+
   defines = [ ]
- 
+
   include_dirs = [
     "$DFX_DIR/include",
     "$INTERFACES_DIR/kits/js",
@@ -568,11 +566,11 @@ ohos_shared_library("videoprocessing_napi") {
     "$INTERFACES_DIR/kits/js/native_module_ohos_video_processing.cpp",
     "$INTERFACES_DIR/kits/js/video_processor_napi.cpp",
   ]
- 
+
   deps = [
     ":videoprocessingengine",
   ]
- 
+
   cflags = VIDEO_PROCESSING_ENGINE_CFLAGS
   external_deps = [
     "c_utils:utils",
@@ -584,7 +582,7 @@ ohos_shared_library("videoprocessing_napi") {
     "media_foundation:media_foundation",
     "napi:ace_napi",
   ]
- 
+
   subsystem_name = "multimedia"
   relative_install_dir = "module/multimedia"
   part_name = "video_processing_engine"

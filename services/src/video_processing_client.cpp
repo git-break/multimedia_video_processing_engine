@@ -136,18 +136,23 @@ VPEAlgoErrCode VideoProcessingManager::DecomposeImage(uint32_t clientID, const S
         VPE_LOG_INFO);
 }
 
-VPEAlgoErrCode VideoProcessingManager::BlendOverlayWithSingleLayerHdr(uint64_t clientID,
-    const OverlayForSingleLayerHdrInputInfo& input, OverlayForSingleLayerHdrOutputInfo& output)
+VPEAlgoErrCode VideoProcessingManager::CheckOverlayPermission()
 {
-    return Execute(std::bind(&VpeSa::BlendOverlayWithSingleLayerHdr, _1, clientID, input, std::ref(output)),
-        VPE_LOG_INFO);
+    return Execute(std::bind(&VpeSa::CheckOverlayPermission, _1), VPE_LOG_INFO);
 }
- 
-VPEAlgoErrCode VideoProcessingManager::BlendOverlayWithDualLayerHdr(uint64_t clientID,
-    const OverlayForDualLayerHdrInputInfo& input, OverlayForDualLayerHdrOutputInfo& output)
+
+VPEAlgoErrCode VideoProcessingManager::BlendOverlayWithSingleLayerHdr(uint32_t clientID, const HdrImage& input,
+    const OverlayInfo& overlay, HdrImage& output)
 {
-    return Execute(std::bind(&VpeSa::BlendOverlayWithDualLayerHdr, _1, clientID, input, std::ref(output)),
-        VPE_LOG_INFO);
+    return Execute(std::bind(&VpeSa::BlendOverlayWithSingleLayerHdr, _1, clientID, std::cref(input),
+        std::cref(overlay), std::ref(output)), VPE_LOG_INFO);
+}
+
+VPEAlgoErrCode VideoProcessingManager::BlendOverlayWithDualLayerHdr(uint32_t clientID, const HdrImage& input,
+    const OverlayInfo& overlay, HdrImage& output)
+{
+    return Execute(std::bind(&VpeSa::BlendOverlayWithDualLayerHdr, _1, clientID, std::cref(input),
+        std::cref(overlay), std::ref(output)), VPE_LOG_INFO);
 }
 
 sptr<IVideoProcessingServiceManager> VideoProcessingManager::GetService()

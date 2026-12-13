@@ -89,7 +89,8 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::ConvertColorSpace(
     parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
     auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "cSetParameter failed!");
-    CHECK_AND_RETURN_RET_LOG(isInitialized_.load(), IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
+    CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
+        IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
         "ConvertColorSpace image is not initialized!");
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && destinationImage != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
@@ -114,7 +115,8 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::Compose(
     parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
     auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "cSetParameter failed!");
-    CHECK_AND_RETURN_RET_LOG(isInitialized_.load(), IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
+    CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
+        IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
         "Compose image is not initialized!");
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && destinationImage != nullptr && sourceGainmap != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
@@ -143,7 +145,8 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::Decompose(
     parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
     auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "cSetParameter failed!");
-    CHECK_AND_RETURN_RET_LOG(isInitialized_.load(), IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
+    CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
+        IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
         "Decompose image is not initialized!");
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && destinationImage != nullptr && destinationGainmap != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
@@ -183,12 +186,13 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::BlendOverlayWithDualLa
     std::shared_ptr<OHOS::Media::PixelMap>& destinationImage,
     std::shared_ptr<OHOS::Media::PixelMap>& destinationGainmap)
 {
+    CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
+        IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
+        "BlendOverlayWithDualLayerHdr image is not initialized!");
     ColorSpaceConverterParameter parameter;
     parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
     auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "cSetParameter failed!");
-    CHECK_AND_RETURN_RET_LOG(isInitialized_.load(), IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
-        "BlendOverlayWithDualLayerHdr image is not initialized!");
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && sourceGainmap != nullptr && overlay != nullptr &&
         destinationImage != nullptr && destinationGainmap != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
@@ -215,18 +219,19 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::BlendOverlayWithDualLa
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "process failed!");
     return ret;
 }
- 
+
 ImageProcessing_ErrorCode ColorspaceConverterImageNative::BlendOverlayWithSingleLayerHdr(
     const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
     const std::shared_ptr<OHOS::Media::PixelMap>& overlay, double hdrBrightnessRatio,
     std::shared_ptr<OHOS::Media::PixelMap>& destinationImage)
 {
+    CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
+        IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
+        "BlendOverlayWithSingleLayerHdr image is not initialized!");
     ColorSpaceConverterParameter parameter;
     parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
     auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "cSetParameter failed!");
-    CHECK_AND_RETURN_RET_LOG(isInitialized_.load(), IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
-        "BlendOverlayWithSingleLayerHdr image is not initialized!");
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && overlay != nullptr && destinationImage != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,

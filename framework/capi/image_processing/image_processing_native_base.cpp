@@ -132,7 +132,7 @@ ImageProcessing_ErrorCode ImageProcessingNativeBase::BlendOverlayWithDualLayerHd
     return BlendOverlayWithDualLayerHdr(sourceImage->GetInnerPixelmap(), sourceGainmap->GetInnerPixelmap(),
         overlay->GetInnerPixelmap(), hdrBrightnessRatio, destPixelmap, destGainmapPixelmap);
 }
- 
+
 ImageProcessing_ErrorCode ImageProcessingNativeBase::BlendOverlayWithSingleLayerHdr(OH_PixelmapNative* sourceImage,
     OH_PixelmapNative* overlay, double hdrBrightnessRatio, OH_PixelmapNative* destinationImage)
 {
@@ -218,7 +218,7 @@ ImageProcessing_ErrorCode ImageProcessingNativeBase::BlendOverlayWithDualLayerHd
 {
     return IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING;
 }
- 
+
 ImageProcessing_ErrorCode ImageProcessingNativeBase::BlendOverlayWithSingleLayerHdr(
     [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
     [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& overlay,
