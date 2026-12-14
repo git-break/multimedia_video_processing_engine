@@ -36,8 +36,8 @@ bool ReadBuffer(Parcel &parcel, sptr<SurfaceBuffer> &buffer)
 template<class T>
 T *ReadInfo(Parcel &parcel)
 {
-    std::unique_ptr<T> info(new (std::nothrow) T());
-    return info && info->ReadFromParcel(parcel) ? info.release() : nullptr;
+    auto info = std::make_unique<T>();
+    return info->ReadFromParcel(parcel) ? info.release() : nullptr;
 }
 } // namespace
 
@@ -81,7 +81,8 @@ bool HdrImage::Marshalling(Parcel &parcel) const
 bool HdrImage::ReadFromParcel(Parcel &parcel)
 {
     uint32_t count = 0;
-    if (!parcel.ReadUint32(count) || (count != 1 && count != 2)) {
+    if (!parcel.ReadUint32(count) ||
+        (count != static_cast<uint32_t>(Type::SINGLE) && count != static_cast<uint32_t>(Type::DUAL))) {
         return false;
     }
     std::vector<sptr<SurfaceBuffer>> buffers(count);
