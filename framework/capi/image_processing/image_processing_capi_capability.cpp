@@ -210,32 +210,32 @@ bool ConvertCompositionInfo(const ImageProcessing_ColorSpaceInfo* info, ColorSpa
 } // namespace
 
 bool ImageProcessingCapiCapability::CheckSdrOnHdrCompositionSupport(
-    const ImageProcessing_ColorSpaceInfo* baseImageInfo,
-    const ImageProcessing_ColorSpaceInfo* baseGainmapInfo,
+    const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
+    const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
     const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
     const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
     const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo)
 {
-    if (mLibHandle == nullptr || (baseGainmapInfo == nullptr) != (destinationGainmapInfo == nullptr)) {
+    if (mLibHandle == nullptr || (sourceGainmapInfo == nullptr) != (destinationGainmapInfo == nullptr)) {
         return false;
     }
-    ColorSpaceInfo baseImage {};
-    ColorSpaceInfo baseGainmap {};
+    ColorSpaceInfo sourceImage {};
+    ColorSpaceInfo sourceGainmap {};
     ColorSpaceInfo foregroundImage {};
     ColorSpaceInfo destination {};
     ColorSpaceInfo outGain {};
-    bool dual = baseGainmapInfo != nullptr;
-    if (!ConvertCompositionInfo(baseImageInfo, baseImage) ||
+    bool dual = sourceGainmapInfo != nullptr;
+    if (!ConvertCompositionInfo(sourceImageInfo, sourceImage) ||
         !ConvertCompositionInfo(foregroundImageInfo, foregroundImage) ||
         !ConvertCompositionInfo(destinationImageInfo, destination) ||
-        (dual && (!ConvertCompositionInfo(baseGainmapInfo, baseGainmap) ||
+        (dual && (!ConvertCompositionInfo(sourceGainmapInfo, sourceGainmap) ||
         !ConvertCompositionInfo(destinationGainmapInfo, outGain)))) {
         return false;
     }
     using Query = bool (*)(const ColorSpaceInfo*, const ColorSpaceInfo*, const ColorSpaceInfo*,
         const ColorSpaceInfo*, const ColorSpaceInfo*);
     auto query = reinterpret_cast<Query>(dlsym(mLibHandle, "ImageProcessing_IsSdrOnHdrCompositionSupported"));
-    return query && query(&baseImage, dual ? &baseGainmap : nullptr, &foregroundImage,
+    return query && query(&sourceImage, dual ? &sourceGainmap : nullptr, &foregroundImage,
         &destination, dual ? &outGain : nullptr);
 }
 

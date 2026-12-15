@@ -129,8 +129,8 @@ bool OH_ImageProcessing_IsDecompositionSupported(
  *
  * For single-layer HDR, pass NULL for both gainmap parameters. For dual-layer HDR, provide both gainmaps.
  *
- * @param baseImageInfo Input HDR image or SDR base image description.
- * @param baseGainmapInfo Input gainmap description for dual-layer HDR.
+ * @param sourceImageInfo Input HDR image or SDR base image description.
+ * @param sourceGainmapInfo Input gainmap description for dual-layer HDR.
  * @param foregroundImageInfo Color space, pixel format, and metadata type of the foreground SDR image.
  * @param destinationImageInfo Output HDR image or SDR base image description.
  * @param destinationGainmapInfo Output gainmap description for dual-layer HDR.
@@ -139,8 +139,8 @@ bool OH_ImageProcessing_IsDecompositionSupported(
  * @since 26.1.0
  */
 bool OH_ImageProcessing_IsSdrOnHdrCompositionSupported(
-    const ImageProcessing_ColorSpaceInfo* baseImageInfo,
-    const ImageProcessing_ColorSpaceInfo* baseGainmapInfo,
+    const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
+    const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
     const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
     const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
     const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo);
@@ -341,8 +341,8 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
  * @see OH_ImageProcessing_IsSdrOnHdrCompositionSupported
  * @param imageProcessor An image processing instance pointer. The instance should be created with
  * type {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
- * @param baseImage SDR base image of the input dual-layer HDR image.
- * @param baseGainmap Gainmap of the input dual-layer HDR image.
+ * @param sourceImage SDR base image of the input dual-layer HDR image.
+ * @param sourceGainmap Gainmap of the input dual-layer HDR image.
  * @param foregroundImage SDR image to composite onto the HDR image.
  * @param hdrBrightnessRatio Brightness multiplier applied only to the foreground SDR image.
  * Must be greater than or equal to 1.0.
@@ -361,7 +361,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
  * @since 26.1.0
  */
 ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_ImageProcessing* imageProcessor,
-    OH_PixelmapNative* baseImage, OH_PixelmapNative* baseGainmap, OH_PixelmapNative* foregroundImage,
+    OH_PixelmapNative* sourceImage, OH_PixelmapNative* sourceGainmap, OH_PixelmapNative* foregroundImage,
     double hdrBrightnessRatio, OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap);
  
 /**

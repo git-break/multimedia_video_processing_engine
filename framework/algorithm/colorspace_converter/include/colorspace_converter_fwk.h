@@ -54,9 +54,10 @@ public:
         const sptr<SurfaceBuffer> &outputHdrImage, bool legacy) override;
     VPEAlgoErrCode DecomposeImage(const sptr<SurfaceBuffer> &inputImage, const sptr<SurfaceBuffer> &outputSdrImage,
         const sptr<SurfaceBuffer> &outputGainmap) override;
-    VPEAlgoErrCode CompositeSdrOnDualLayerHdr(const sptr<SurfaceBuffer> &baseImage,
-        const sptr<SurfaceBuffer> &baseGainmap, const sptr<SurfaceBuffer> &foregroundImage, double hdrBrightnessRatio,
-        const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) override;
+    VPEAlgoErrCode CompositeSdrOnDualLayerHdr(const sptr<SurfaceBuffer> &sourceImage,
+        const sptr<SurfaceBuffer> &sourceGainmap, const sptr<SurfaceBuffer> &foregroundImage,
+        double hdrBrightnessRatio, const sptr<SurfaceBuffer> &outputSdrImage,
+        const sptr<SurfaceBuffer> &outputGainmap) override;
     VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(const sptr<SurfaceBuffer> &sourceImage,
         const sptr<SurfaceBuffer> &foregroundImage, double hdrBrightnessRatio,
         const sptr<SurfaceBuffer> &outputImage) override;

@@ -110,8 +110,8 @@ public:
     /**
      * @brief 将 SDR 图像合成到双层 HDR 图像上。输出为新双层HDR图片的SDR图片和gainmap。
      * @syscap
-     * @param baseImage 输入的双层HDR图片的SDR图片部分
-     * @param baseGainmap 输入的双层HDR图片的gainmap部分
+     * @param sourceImage 输入的双层HDR图片的SDR图片部分
+     * @param sourceGainmap 输入的双层HDR图片的gainmap部分
      * @param foregroundImage 输入的 SDR 前景图像，如水印或字幕。
      * @param hdrBrightnessRatio HDR亮度调节系数，作用于前景图像，需大于等于1.0
      * @param outputSdrImage 输出的双层HDR图片的SDR图片部分
@@ -119,9 +119,10 @@ public:
      * @return 返回错误码VPEAlgoErrCode
      * @since 26.1.0
      */
-    virtual VPEAlgoErrCode CompositeSdrOnDualLayerHdr(const sptr<SurfaceBuffer> &baseImage,
-        const sptr<SurfaceBuffer> &baseGainmap, const sptr<SurfaceBuffer> &foregroundImage, double hdrBrightnessRatio,
-        const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) = 0;
+    virtual VPEAlgoErrCode CompositeSdrOnDualLayerHdr(const sptr<SurfaceBuffer> &sourceImage,
+        const sptr<SurfaceBuffer> &sourceGainmap, const sptr<SurfaceBuffer> &foregroundImage,
+        double hdrBrightnessRatio, const sptr<SurfaceBuffer> &outputSdrImage,
+        const sptr<SurfaceBuffer> &outputGainmap) = 0;
 
     /**
      * @brief 将 SDR 图像合成到单层 HDR 图像上。输出为新单层HDR图片。

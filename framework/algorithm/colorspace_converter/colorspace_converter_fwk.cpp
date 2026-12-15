@@ -181,11 +181,12 @@ VPEAlgoErrCode ColorSpaceConverterFwk::DecomposeImage(const sptr<SurfaceBuffer> 
     return VPE_ALGO_ERR_OK;
 }
 
-VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnDualLayerHdr(const sptr<SurfaceBuffer> &baseImage,
-    const sptr<SurfaceBuffer> &baseGainmap, const sptr<SurfaceBuffer> &foregroundImage, double hdrBrightnessRatio,
-    const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap)
+VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnDualLayerHdr(const sptr<SurfaceBuffer> &sourceImage,
+    const sptr<SurfaceBuffer> &sourceGainmap, const sptr<SurfaceBuffer> &foregroundImage,
+    double hdrBrightnessRatio, const sptr<SurfaceBuffer> &outputSdrImage,
+    const sptr<SurfaceBuffer> &outputGainmap)
 {
-    HdrImage input(baseImage, baseGainmap);
+    HdrImage input(sourceImage, sourceGainmap);
     ForegroundImageInfo foreground(foregroundImage, hdrBrightnessRatio);
     HdrImage output(outputSdrImage, outputGainmap);
     return CompositeSdrOnHdr(input, foreground, output);

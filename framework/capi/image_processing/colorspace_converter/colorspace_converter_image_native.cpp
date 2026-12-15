@@ -180,8 +180,8 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::EnhanceDetail(
 }
 
 ImageProcessing_ErrorCode ColorspaceConverterImageNative::CompositeSdrOnDualLayerHdr(
-    const std::shared_ptr<OHOS::Media::PixelMap>& baseImage,
-    const std::shared_ptr<OHOS::Media::PixelMap>& baseGainmap,
+    const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
+    const std::shared_ptr<OHOS::Media::PixelMap>& sourceGainmap,
     const std::shared_ptr<OHOS::Media::PixelMap>& foregroundImage, double hdrBrightnessRatio,
     std::shared_ptr<OHOS::Media::PixelMap>& destinationImage,
     std::shared_ptr<OHOS::Media::PixelMap>& destinationGainmap)
@@ -193,19 +193,19 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::CompositeSdrOnDualLaye
     parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
     auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "cSetParameter failed!");
-    CHECK_AND_RETURN_RET_LOG(baseImage != nullptr && baseGainmap != nullptr && foregroundImage != nullptr &&
+    CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && sourceGainmap != nullptr && foregroundImage != nullptr &&
         destinationImage != nullptr && destinationGainmap != nullptr,
-        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "baseImage or destinationImage is null!");
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
-    sptr<SurfaceBuffer> baseImageSurfaceBuffer = nullptr;
-    sptr<SurfaceBuffer> baseGainmapSurfaceBuffer = nullptr;
+    sptr<SurfaceBuffer> sourceImageSurfaceBuffer = nullptr;
+    sptr<SurfaceBuffer> sourceGainmapSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> foregroundSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> destinationImageSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> destinationGainmapSurfaceBuffer = nullptr;
-    ret = ConvertPixelmapToSurfaceBuffer(baseImage, baseImageSurfaceBuffer);
+    ret = ConvertPixelmapToSurfaceBuffer(sourceImage, sourceImageSurfaceBuffer);
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
-    ret = ConvertPixelmapToSurfaceBuffer(baseGainmap, baseGainmapSurfaceBuffer);
+    ret = ConvertPixelmapToSurfaceBuffer(sourceGainmap, sourceGainmapSurfaceBuffer);
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
     ret = ConvertPixelmapToSurfaceBuffer(foregroundImage, foregroundSurfaceBuffer);
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
@@ -214,7 +214,7 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::CompositeSdrOnDualLaye
     ret = ConvertPixelmapToSurfaceBuffer(destinationGainmap, destinationGainmapSurfaceBuffer);
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
     ret = ImageProcessingUtils::InnerErrorToCAPI(
-        colorspaceConverter_->CompositeSdrOnDualLayerHdr(baseImageSurfaceBuffer, baseGainmapSurfaceBuffer,
+        colorspaceConverter_->CompositeSdrOnDualLayerHdr(sourceImageSurfaceBuffer, sourceGainmapSurfaceBuffer,
         foregroundSurfaceBuffer, hdrBrightnessRatio, destinationImageSurfaceBuffer, destinationGainmapSurfaceBuffer));
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "process failed!");
     return ret;

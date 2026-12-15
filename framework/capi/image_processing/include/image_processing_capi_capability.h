@@ -122,8 +122,8 @@ public:
         const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
         const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo);
     bool CheckSdrOnHdrCompositionSupport(
-        const ImageProcessing_ColorSpaceInfo* baseImageInfo,
-        const ImageProcessing_ColorSpaceInfo* baseGainmapInfo,
+        const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
+        const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
         const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
         const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
         const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo);

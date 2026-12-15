@@ -118,18 +118,18 @@ ImageProcessing_ErrorCode ImageProcessingNativeBase::EnhanceDetail(OH_PixelmapNa
     return EnhanceDetail(sourceImage->GetInnerPixelmap(), destPixelmap);
 }
 
-ImageProcessing_ErrorCode ImageProcessingNativeBase::CompositeSdrOnDualLayerHdr(OH_PixelmapNative* baseImage,
-    OH_PixelmapNative* baseGainmap, OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio,
+ImageProcessing_ErrorCode ImageProcessingNativeBase::CompositeSdrOnDualLayerHdr(OH_PixelmapNative* sourceImage,
+    OH_PixelmapNative* sourceGainmap, OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio,
     OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap)
 {
-    CHECK_AND_RETURN_RET_LOG(baseImage != nullptr && baseGainmap != nullptr && foregroundImage != nullptr &&
+    CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && sourceGainmap != nullptr && foregroundImage != nullptr &&
         destinationImage != nullptr && destinationGainmap != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "parameter is null!");
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     auto destPixelmap = destinationImage->GetInnerPixelmap();
     auto destGainmapPixelmap = destinationGainmap->GetInnerPixelmap();
-    return CompositeSdrOnDualLayerHdr(baseImage->GetInnerPixelmap(), baseGainmap->GetInnerPixelmap(),
+    return CompositeSdrOnDualLayerHdr(sourceImage->GetInnerPixelmap(), sourceGainmap->GetInnerPixelmap(),
         foregroundImage->GetInnerPixelmap(), hdrBrightnessRatio, destPixelmap, destGainmapPixelmap);
 }
 
@@ -209,8 +209,8 @@ ImageProcessing_ErrorCode ImageProcessingNativeBase::EnhanceDetail(
 }
 
 ImageProcessing_ErrorCode ImageProcessingNativeBase::CompositeSdrOnDualLayerHdr(
-    [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& baseImage,
-    [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& baseGainmap,
+    [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
+    [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& sourceGainmap,
     [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& foregroundImage,
     [[maybe_unused]] double hdrBrightnessRatio,
     [[maybe_unused]] std::shared_ptr<OHOS::Media::PixelMap>& destinationImage,
