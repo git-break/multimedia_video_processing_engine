@@ -14,7 +14,7 @@
  */
 
 sequenceable SurfaceBufferInfo..OHOS.SurfaceBufferInfo;
-sequenceable OverlayInfo..OHOS.OverlayInfo;
+sequenceable ForegroundImageInfo..OHOS.ForegroundImageInfo;
 sequenceable HdrImage..OHOS.HdrImage;
 
 interface OHOS.IVideoProcessingServiceManager {
@@ -30,9 +30,9 @@ interface OHOS.IVideoProcessingServiceManager {
         [inout] SurfaceBufferInfo outputHdrImage, [in] boolean legacy);
     void DecomposeImage([in] int clientID, [in] SurfaceBufferInfo inputImage, [inout] SurfaceBufferInfo outputSdrImage,
         [inout] SurfaceBufferInfo outputGainmap);
-    void CompositeSdrOnSingleLayerHdr([in] int clientID, [in] HdrImage input,
-        [in] OverlayInfo overlay, [inout] HdrImage output);
-    void CompositeSdrOnDualLayerHdr([in] int clientID, [in] HdrImage input,
-        [in] OverlayInfo overlay, [inout] HdrImage output);
-    void CheckOverlayPermission();
+    void CompositeSdrOnSingleLayerHdr([in] int clientID, [in] HdrImage baseImage,
+        [in] ForegroundImageInfo foregroundImage, [inout] HdrImage output);
+    void CompositeSdrOnDualLayerHdr([in] int clientID, [in] HdrImage baseImage,
+        [in] ForegroundImageInfo foregroundImage, [inout] HdrImage output);
+    void CheckSdrOnHdrCompositionPermission();
 }

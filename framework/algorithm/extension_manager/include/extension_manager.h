@@ -182,7 +182,7 @@ private:
     extern "C" bool ImageProcessing_IsDecompositionSupported(const ColorSpaceInfo inputInfo,
         const ColorSpaceInfo outputInfo);
     extern "C" bool ImageProcessing_IsSdrOnHdrCompositionSupported(
-        const ColorSpaceInfo* source, const ColorSpaceInfo* gain, const ColorSpaceInfo* foreground,
+        const ColorSpaceInfo* baseImage, const ColorSpaceInfo* baseGainmap, const ColorSpaceInfo* foregroundImage,
         const ColorSpaceInfo* destination, const ColorSpaceInfo* outGain);
     extern "C" bool ImageProcessing_IsMetadataGenerationSupported(const ColorSpaceInfo inputInfo);
 } // namespace Extension

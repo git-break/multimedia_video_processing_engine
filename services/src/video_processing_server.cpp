@@ -167,49 +167,49 @@ ErrCode VideoProcessingServer::DecomposeImage(int32_t clientID, const SurfaceBuf
         std::bind(&VpeAlgo::DecomposeImage, _1, _2, inputImage, outputSdrImage, outputGainmap), VPE_LOG_INFO);
 }
 
-ErrCode VideoProcessingServer::CompositeSdrOnSingleLayerHdr(int32_t clientID, const HdrImage& input,
-    const OverlayInfo& overlay, HdrImage& output)
+ErrCode VideoProcessingServer::CompositeSdrOnSingleLayerHdr(int32_t clientID, const HdrImage& baseImage,
+    const ForegroundImageInfo& foregroundImage, HdrImage& output)
 {
-    CHECK_AND_RETURN_RET_LOG(CheckOverlayPermission() == VPE_ALGO_ERR_OK,
+    CHECK_AND_RETURN_RET_LOG(CheckSdrOnHdrCompositionPermission() == VPE_ALGO_ERR_OK,
         VPE_ALGO_ERR_INVALID_OPERATION, "No permission!");
     constexpr auto type = HdrImage::Type::SINGLE;
-    CHECK_AND_RETURN_RET_LOG(input.IsValid(type) && output.IsValid(type) && overlay.sdr != nullptr &&
-        overlay.hdrBrightnessRatio >= 1.0, VPE_ALGO_ERR_INVALID_PARAM, "Invalid overlay arguments");
-    SurfaceBufferInfo source;
-    SurfaceBufferInfo layer;
+    CHECK_AND_RETURN_RET_LOG(baseImage.IsValid(type) && output.IsValid(type) && foregroundImage.sdr != nullptr &&
+        foregroundImage.hdrBrightnessRatio >= 1.0, VPE_ALGO_ERR_INVALID_PARAM, "Invalid composition arguments");
+    SurfaceBufferInfo baseBuffer;
+    SurfaceBufferInfo foregroundBuffer;
     SurfaceBufferInfo dest;
-    source.surfacebuffer = input.images[0];
-    layer.surfacebuffer = overlay.sdr;
+    baseBuffer.surfacebuffer = baseImage.images[0];
+    foregroundBuffer.surfacebuffer = foregroundImage.sdr;
     dest.surfacebuffer = output.images[0];
     return Execute(clientID, [&](AlgoPtr& algorithm, uint32_t id) {
-        auto result = algorithm->CompositeSdrOnSingleLayerHdr(id, source, layer,
-            overlay.hdrBrightnessRatio, dest);
+        auto result = algorithm->CompositeSdrOnSingleLayerHdr(id, baseBuffer, foregroundBuffer,
+            foregroundImage.hdrBrightnessRatio, dest);
         output.images[0] = dest.surfacebuffer;
         return result;
     }, VPE_LOG_INFO);
 }
 
-ErrCode VideoProcessingServer::CompositeSdrOnDualLayerHdr(int32_t clientID, const HdrImage& input,
-    const OverlayInfo& overlay, HdrImage& output)
+ErrCode VideoProcessingServer::CompositeSdrOnDualLayerHdr(int32_t clientID, const HdrImage& baseImage,
+    const ForegroundImageInfo& foregroundImage, HdrImage& output)
 {
-    CHECK_AND_RETURN_RET_LOG(CheckOverlayPermission() == VPE_ALGO_ERR_OK,
+    CHECK_AND_RETURN_RET_LOG(CheckSdrOnHdrCompositionPermission() == VPE_ALGO_ERR_OK,
         VPE_ALGO_ERR_INVALID_OPERATION, "No permission!");
     constexpr auto type = HdrImage::Type::DUAL;
-    CHECK_AND_RETURN_RET_LOG(input.IsValid(type) && output.IsValid(type) && overlay.sdr != nullptr &&
-        overlay.hdrBrightnessRatio >= 1.0, VPE_ALGO_ERR_INVALID_PARAM, "Invalid overlay arguments");
-    SurfaceBufferInfo source;
-    SurfaceBufferInfo layer;
+    CHECK_AND_RETURN_RET_LOG(baseImage.IsValid(type) && output.IsValid(type) && foregroundImage.sdr != nullptr &&
+        foregroundImage.hdrBrightnessRatio >= 1.0, VPE_ALGO_ERR_INVALID_PARAM, "Invalid composition arguments");
+    SurfaceBufferInfo baseBuffer;
+    SurfaceBufferInfo foregroundBuffer;
     SurfaceBufferInfo dest;
-    source.surfacebuffer = input.images[0];
-    layer.surfacebuffer = overlay.sdr;
+    baseBuffer.surfacebuffer = baseImage.images[0];
+    foregroundBuffer.surfacebuffer = foregroundImage.sdr;
     dest.surfacebuffer = output.images[0];
-    SurfaceBufferInfo gain;
+    SurfaceBufferInfo baseGainmap;
     SurfaceBufferInfo outGain;
-    gain.surfacebuffer = input.images[1];
+    baseGainmap.surfacebuffer = baseImage.images[1];
     outGain.surfacebuffer = output.images[1];
     return Execute(clientID, [&](AlgoPtr& algorithm, uint32_t id) {
-        auto result = algorithm->CompositeSdrOnDualLayerHdr(id, source, gain, layer,
-            overlay.hdrBrightnessRatio, dest, outGain);
+        auto result = algorithm->CompositeSdrOnDualLayerHdr(id, baseBuffer, baseGainmap, foregroundBuffer,
+            foregroundImage.hdrBrightnessRatio, dest, outGain);
         output.images[0] = dest.surfacebuffer;
         output.images[1] = outGain.surfacebuffer;
         return result;

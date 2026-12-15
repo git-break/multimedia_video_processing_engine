@@ -31,7 +31,7 @@
 #include "ipc_types.h"
 
 #include "hdr_image.h"
-#include "overlay_info.h"
+#include "foreground_image_info.h"
 #include "video_processing_algorithm_factory.h"
 #include "video_processing_service_manager_stub.h"
 #include "vpe_log.h"
@@ -63,11 +63,11 @@ public:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy) final;
     ErrCode DecomposeImage(int32_t clientID, const SurfaceBufferInfo& inputImage, SurfaceBufferInfo& outputSdrImage,
         SurfaceBufferInfo& outputGainmap) final;
-    ErrCode CheckOverlayPermission() final;
-    ErrCode CompositeSdrOnSingleLayerHdr(int32_t clientID, const HdrImage& input,
-        const OverlayInfo& overlay, HdrImage& output) final;
-    ErrCode CompositeSdrOnDualLayerHdr(int32_t clientID, const HdrImage& input,
-        const OverlayInfo& overlay, HdrImage& output) final;
+    ErrCode CheckSdrOnHdrCompositionPermission() final;
+    ErrCode CompositeSdrOnSingleLayerHdr(int32_t clientID, const HdrImage& baseImage,
+        const ForegroundImageInfo& foregroundImage, HdrImage& output) final;
+    ErrCode CompositeSdrOnDualLayerHdr(int32_t clientID, const HdrImage& baseImage,
+        const ForegroundImageInfo& foregroundImage, HdrImage& output) final;
 
 private:
     using AlgoPtr = std::shared_ptr<IVideoProcessingAlgorithm>;

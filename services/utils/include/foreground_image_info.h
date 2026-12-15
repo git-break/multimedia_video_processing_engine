@@ -13,21 +13,21 @@
  * limitations under the License.
  */
 
-#ifndef VPE_OVERLAY_INFO_H
-#define VPE_OVERLAY_INFO_H
+#ifndef VPE_FOREGROUND_IMAGE_INFO_H
+#define VPE_FOREGROUND_IMAGE_INFO_H
 
 #include <vector>
 #include "parcel.h"
 #include "surface_buffer.h"
 
 namespace OHOS {
-struct OverlayInfo : public Parcelable {
+struct ForegroundImageInfo : public Parcelable {
     sptr<SurfaceBuffer> sdr;
     double hdrBrightnessRatio {1.0};
 
     bool ReadFromParcel(Parcel &parcel);
     bool Marshalling(Parcel &parcel) const override;
-    static OverlayInfo *Unmarshalling(Parcel &parcel);
+    static ForegroundImageInfo *Unmarshalling(Parcel &parcel);
 };
 } // namespace OHOS
-#endif // VPE_OVERLAY_INFO_H
+#endif // VPE_FOREGROUND_IMAGE_INFO_H

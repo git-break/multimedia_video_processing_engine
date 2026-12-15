@@ -97,19 +97,19 @@ bool OH_ImageProcessing_IsDecompositionSupported(
 }
 
 bool OH_ImageProcessing_IsSdrOnHdrCompositionSupported(
-    const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
-    const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
-    const ImageProcessing_ColorSpaceInfo* overlayInfo,
+    const ImageProcessing_ColorSpaceInfo* baseImageInfo,
+    const ImageProcessing_ColorSpaceInfo* baseGainmapInfo,
+    const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
     const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
     const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo)
 {
-    if (sourceImageInfo == nullptr || overlayInfo == nullptr || destinationImageInfo == nullptr ||
-        (sourceGainmapInfo == nullptr) != (destinationGainmapInfo == nullptr) || !ImageProcessingUtils::IsSystemApp()) {
+    if (baseImageInfo == nullptr || foregroundImageInfo == nullptr || destinationImageInfo == nullptr ||
+        (baseGainmapInfo == nullptr) != (destinationGainmapInfo == nullptr) || !ImageProcessingUtils::IsSystemApp()) {
         return false;
     }
     auto& capability = ImageProcessingCapiCapability::Get();
     capability.LoadLibrary();
-    bool supported = capability.CheckSdrOnHdrCompositionSupport(sourceImageInfo, sourceGainmapInfo, overlayInfo,
+    bool supported = capability.CheckSdrOnHdrCompositionSupport(baseImageInfo, baseGainmapInfo, foregroundImageInfo,
         destinationImageInfo, destinationGainmapInfo);
     capability.UnloadLibrary();
     return supported;
@@ -200,30 +200,30 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
 }
 
 ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_ImageProcessing* imageProcessor,
-    OH_PixelmapNative* sourceImage, OH_PixelmapNative* sourceGainmap, OH_PixelmapNative* overlay,
+    OH_PixelmapNative* baseImage, OH_PixelmapNative* baseGainmap, OH_PixelmapNative* foregroundImage,
     double hdrBrightnessRatio, OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap)
 {
     CHECK_AND_RETURN_RET_LOG(ImageProcessingUtils::IsSystemApp(), IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED,
         "SDR_ON_HDR_COMPOSITION is a system API, non-system app is not permitted!");
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
-    return CallImageProcessing(imageProcessor, [&sourceImage, &sourceGainmap, &overlay, &hdrBrightnessRatio,
+    return CallImageProcessing(imageProcessor, [&baseImage, &baseGainmap, &foregroundImage, &hdrBrightnessRatio,
         &destinationImage, &destinationGainmap](std::shared_ptr<IImageProcessingNative>& obj) {
-        return obj->CompositeSdrOnDualLayerHdr(sourceImage, sourceGainmap, overlay, hdrBrightnessRatio,
+        return obj->CompositeSdrOnDualLayerHdr(baseImage, baseGainmap, foregroundImage, hdrBrightnessRatio,
             destinationImage, destinationGainmap);
     });
 }
 
 ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnSingleLayerHdr(OH_ImageProcessing* imageProcessor,
-    OH_PixelmapNative* sourceImage, OH_PixelmapNative* overlay, double hdrBrightnessRatio,
+    OH_PixelmapNative* baseImage, OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio,
     OH_PixelmapNative* destinationImage)
 {
     CHECK_AND_RETURN_RET_LOG(ImageProcessingUtils::IsSystemApp(), IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED,
         "SDR_ON_HDR_COMPOSITION is a system API, non-system app is not permitted!");
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
-    return CallImageProcessing(imageProcessor, [&sourceImage, &overlay, &hdrBrightnessRatio,
+    return CallImageProcessing(imageProcessor, [&baseImage, &foregroundImage, &hdrBrightnessRatio,
         &destinationImage](std::shared_ptr<IImageProcessingNative>& obj) {
-        return obj->CompositeSdrOnSingleLayerHdr(sourceImage, overlay, hdrBrightnessRatio, destinationImage);
+        return obj->CompositeSdrOnSingleLayerHdr(baseImage, foregroundImage, hdrBrightnessRatio, destinationImage);
     });
 }

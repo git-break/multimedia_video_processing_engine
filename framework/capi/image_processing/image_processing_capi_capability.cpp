@@ -191,7 +191,7 @@ bool ImageProcessingCapiCapability::CheckDecompositionSupport(
 }
 
 namespace {
-bool ConvertOverlayInfo(const ImageProcessing_ColorSpaceInfo* info, ColorSpaceInfo& result)
+bool ConvertCompositionInfo(const ImageProcessing_ColorSpaceInfo* info, ColorSpaceInfo& result)
 {
     if (info == nullptr) {
         return false;
@@ -210,31 +210,33 @@ bool ConvertOverlayInfo(const ImageProcessing_ColorSpaceInfo* info, ColorSpaceIn
 } // namespace
 
 bool ImageProcessingCapiCapability::CheckSdrOnHdrCompositionSupport(
-    const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
-    const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
-    const ImageProcessing_ColorSpaceInfo* overlayInfo,
+    const ImageProcessing_ColorSpaceInfo* baseImageInfo,
+    const ImageProcessing_ColorSpaceInfo* baseGainmapInfo,
+    const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
     const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
     const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo)
 {
-    if (mLibHandle == nullptr || (sourceGainmapInfo == nullptr) != (destinationGainmapInfo == nullptr)) {
+    if (mLibHandle == nullptr || (baseGainmapInfo == nullptr) != (destinationGainmapInfo == nullptr)) {
         return false;
     }
-    ColorSpaceInfo source {};
-    ColorSpaceInfo gain {};
-    ColorSpaceInfo foreground {};
+    ColorSpaceInfo baseImage {};
+    ColorSpaceInfo baseGainmap {};
+    ColorSpaceInfo foregroundImage {};
     ColorSpaceInfo destination {};
     ColorSpaceInfo outGain {};
-    bool dual = sourceGainmapInfo != nullptr;
-    if (!ConvertOverlayInfo(sourceImageInfo, source) || !ConvertOverlayInfo(overlayInfo, foreground) ||
-        !ConvertOverlayInfo(destinationImageInfo, destination) ||
-        (dual && (!ConvertOverlayInfo(sourceGainmapInfo, gain) ||
-        !ConvertOverlayInfo(destinationGainmapInfo, outGain)))) {
+    bool dual = baseGainmapInfo != nullptr;
+    if (!ConvertCompositionInfo(baseImageInfo, baseImage) ||
+        !ConvertCompositionInfo(foregroundImageInfo, foregroundImage) ||
+        !ConvertCompositionInfo(destinationImageInfo, destination) ||
+        (dual && (!ConvertCompositionInfo(baseGainmapInfo, baseGainmap) ||
+        !ConvertCompositionInfo(destinationGainmapInfo, outGain)))) {
         return false;
     }
     using Query = bool (*)(const ColorSpaceInfo*, const ColorSpaceInfo*, const ColorSpaceInfo*,
         const ColorSpaceInfo*, const ColorSpaceInfo*);
     auto query = reinterpret_cast<Query>(dlsym(mLibHandle, "ImageProcessing_IsSdrOnHdrCompositionSupported"));
-    return query && query(&source, dual ? &gain : nullptr, &foreground, &destination, dual ? &outGain : nullptr);
+    return query && query(&baseImage, dual ? &baseGainmap : nullptr, &foregroundImage,
+        &destination, dual ? &outGain : nullptr);
 }
 
 bool ImageProcessingCapiCapability::CheckMetadataGenerationSupport(

@@ -19,7 +19,7 @@
 #include "ipc_skeleton.h"
 
 namespace OHOS::Media::VideoProcessingEngine {
-ErrCode VideoProcessingServer::CheckOverlayPermission()
+ErrCode VideoProcessingServer::CheckSdrOnHdrCompositionPermission()
 {
     return OHOS::Security::AccessToken::AccessTokenKit::IsSystemAppByFullTokenID(
         OHOS::IPCSkeleton::GetCallingFullTokenID()) ? VPE_ALGO_ERR_OK : VPE_ALGO_ERR_INVALID_OPERATION;

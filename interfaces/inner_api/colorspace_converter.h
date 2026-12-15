@@ -107,34 +107,34 @@ public:
     virtual VPEAlgoErrCode DecomposeImage(const sptr<SurfaceBuffer> &inputImage,
         const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) = 0;
 
-    /* *
+    /**
      * @brief 将 SDR 图像合成到双层 HDR 图像上。输出为新双层HDR图片的SDR图片和gainmap。
      * @syscap
-     * @param inputSdrImage 输入的双层HDR图片的SDR图片部分
-     * @param inputGainmap 输入的双层HDR图片的gainmap部分
-     * @param overlay 输入的 SDR 叠加图像，如水印或字幕。
-     * @param hdrBrightnessRatio HDR亮度调节系数，作用于overlay，需大于等于1.0
+     * @param baseImage 输入的双层HDR图片的SDR图片部分
+     * @param baseGainmap 输入的双层HDR图片的gainmap部分
+     * @param foregroundImage 输入的 SDR 前景图像，如水印或字幕。
+     * @param hdrBrightnessRatio HDR亮度调节系数，作用于前景图像，需大于等于1.0
      * @param outputSdrImage 输出的双层HDR图片的SDR图片部分
      * @param outputGainmap 输出的双层HDR图片的gainmap部分
      * @return 返回错误码VPEAlgoErrCode
      * @since 26.1.0
      */
-    virtual VPEAlgoErrCode CompositeSdrOnDualLayerHdr(const sptr<SurfaceBuffer> &inputSdrImage,
-        const sptr<SurfaceBuffer> &inputGainmap, const sptr<SurfaceBuffer> &overlay, double hdrBrightnessRatio,
+    virtual VPEAlgoErrCode CompositeSdrOnDualLayerHdr(const sptr<SurfaceBuffer> &baseImage,
+        const sptr<SurfaceBuffer> &baseGainmap, const sptr<SurfaceBuffer> &foregroundImage, double hdrBrightnessRatio,
         const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) = 0;
 
-    /* *
+    /**
      * @brief 将 SDR 图像合成到单层 HDR 图像上。输出为新单层HDR图片。
      * @syscap
-     * @param inputImage 输入的单层HDR图片
-     * @param overlay 输入的 SDR 叠加图像，如水印或字幕。
-     * @param hdrBrightnessRatio HDR亮度调节系数，作用于overlay，需大于等于1.0
+     * @param baseImage 输入的单层HDR图片
+     * @param foregroundImage 输入的 SDR 前景图像，如水印或字幕。
+     * @param hdrBrightnessRatio HDR亮度调节系数，作用于前景图像，需大于等于1.0
      * @param outputImage 输出的单层HDR图片
      * @return 返回错误码VPEAlgoErrCode
      * @since 26.1.0
      */
-    virtual VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(const sptr<SurfaceBuffer> &inputImage,
-        const sptr<SurfaceBuffer> &overlay, double hdrBrightnessRatio,
+    virtual VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(const sptr<SurfaceBuffer> &baseImage,
+        const sptr<SurfaceBuffer> &foregroundImage, double hdrBrightnessRatio,
         const sptr<SurfaceBuffer> &outputImage) = 0;
 
 protected:

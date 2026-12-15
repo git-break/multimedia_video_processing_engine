@@ -31,7 +31,7 @@
 
 #include "algorithm_errors.h"
 #include "hdr_image.h"
-#include "overlay_info.h"
+#include "foreground_image_info.h"
 #include "surface_buffer_info.h"
 #include "video_processing_service_manager_proxy.h"
 #include "vpe_log.h"
@@ -180,27 +180,27 @@ public:
     VPEAlgoErrCode DecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap);
 
-    VPEAlgoErrCode CheckOverlayPermission();
+    VPEAlgoErrCode CheckSdrOnHdrCompositionPermission();
     /**
      * @brief Composite an SDR image onto a single-layer HDR image.
      * @param clientID Client ID returned by {@link Create}.
-     * @param input Source HDR image.
-     * @param overlay SDR image and brightness ratio.
+     * @param baseImage Input HDR image.
+     * @param foregroundImage SDR image and brightness ratio.
      * @param output Destination HDR image.
      * @return VPE_ALGO_ERR_OK if composition succeeds, otherwise an algorithm error code.
      */
-    VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(uint32_t clientID, const HdrImage& input,
-        const OverlayInfo& overlay, HdrImage& output);
+    VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(uint32_t clientID, const HdrImage& baseImage,
+        const ForegroundImageInfo& foregroundImage, HdrImage& output);
     /**
      * @brief Composite an SDR image onto a dual-layer HDR image.
      * @param clientID Client ID returned by {@link Create}.
-     * @param input Source HDR image.
-     * @param overlay SDR image and brightness ratio.
+     * @param baseImage Input HDR image.
+     * @param foregroundImage SDR image and brightness ratio.
      * @param output Destination HDR image.
      * @return VPE_ALGO_ERR_OK if composition succeeds, otherwise an algorithm error code.
      */
-    VPEAlgoErrCode CompositeSdrOnDualLayerHdr(uint32_t clientID, const HdrImage& input,
-        const OverlayInfo& overlay, HdrImage& output);
+    VPEAlgoErrCode CompositeSdrOnDualLayerHdr(uint32_t clientID, const HdrImage& baseImage,
+        const ForegroundImageInfo& foregroundImage, HdrImage& output);
 
 private:
     // Inner callback class for SA loading

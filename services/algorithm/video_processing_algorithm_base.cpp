@@ -128,32 +128,32 @@ int VideoProcessingAlgorithmBase::DecomposeImage(uint32_t clientID,
 }
 
 int VideoProcessingAlgorithmBase::CompositeSdrOnSingleLayerHdr(uint32_t clientID,
-    const SurfaceBufferInfo& inputImage, const SurfaceBufferInfo& overlay, double hdrBrightnessRatio,
+    const SurfaceBufferInfo& baseImage, const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio,
     SurfaceBufferInfo& outputImage)
 {
-    CHECK_AND_RETURN_RET_LOG(IsValid(inputImage) && IsValid(overlay) && IsValid(outputImage),
+    CHECK_AND_RETURN_RET_LOG(IsValid(baseImage) && IsValid(foregroundImage) && IsValid(outputImage),
         VPE_ALGO_ERR_INVALID_PARAM,
-        "Invalid input: inputImage={%{public}s} overlay={%{public}s} outputImage={%{public}s}!",
-        inputImage.str().c_str(), overlay.str().c_str(), outputImage.str().c_str());
+        "Invalid input: baseImage={%{public}s} foregroundImage={%{public}s} outputImage={%{public}s}!",
+        baseImage.str().c_str(), foregroundImage.str().c_str(), outputImage.str().c_str());
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0, VPE_ALGO_ERR_INVALID_PARAM,
         "Invalid hdrBrightnessRatio: %{public}f", hdrBrightnessRatio);
-    return DoCompositeSdrOnSingleLayerHdr(clientID, inputImage, overlay, hdrBrightnessRatio, outputImage);
+    return DoCompositeSdrOnSingleLayerHdr(clientID, baseImage, foregroundImage, hdrBrightnessRatio, outputImage);
 }
 
 int VideoProcessingAlgorithmBase::CompositeSdrOnDualLayerHdr(uint32_t clientID,
-    const SurfaceBufferInfo& inputSdrImage, const SurfaceBufferInfo& inputGainmap,
-    const SurfaceBufferInfo& overlay, double hdrBrightnessRatio, SurfaceBufferInfo& outputSdrImage,
+    const SurfaceBufferInfo& baseImage, const SurfaceBufferInfo& baseGainmap,
+    const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio, SurfaceBufferInfo& outputSdrImage,
     SurfaceBufferInfo& outputGainmap)
 {
-    CHECK_AND_RETURN_RET_LOG(IsValid(inputSdrImage) && IsValid(inputGainmap) && IsValid(overlay) &&
+    CHECK_AND_RETURN_RET_LOG(IsValid(baseImage) && IsValid(baseGainmap) && IsValid(foregroundImage) &&
         IsValid(outputSdrImage) && IsValid(outputGainmap), VPE_ALGO_ERR_INVALID_PARAM,
-        "Invalid input: inputSdrImage={%{public}s} inputGainmap={%{public}s} overlay={%{public}s} "
+        "Invalid input: baseImage={%{public}s} baseGainmap={%{public}s} foregroundImage={%{public}s} "
         "outputSdrImage={%{public}s} outputGainmap={%{public}s}!",
-        inputSdrImage.str().c_str(), inputGainmap.str().c_str(), overlay.str().c_str(),
+        baseImage.str().c_str(), baseGainmap.str().c_str(), foregroundImage.str().c_str(),
         outputSdrImage.str().c_str(), outputGainmap.str().c_str());
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0, VPE_ALGO_ERR_INVALID_PARAM,
         "Invalid hdrBrightnessRatio: %{public}f", hdrBrightnessRatio);
-    return DoCompositeSdrOnDualLayerHdr(clientID, inputSdrImage, inputGainmap, overlay, hdrBrightnessRatio,
+    return DoCompositeSdrOnDualLayerHdr(clientID, baseImage, baseGainmap, foregroundImage, hdrBrightnessRatio,
         outputSdrImage, outputGainmap);
 }
 
@@ -216,8 +216,8 @@ int VideoProcessingAlgorithmBase::DoDecomposeImage([[maybe_unused]] uint32_t cli
 }
 
 int VideoProcessingAlgorithmBase::DoCompositeSdrOnSingleLayerHdr([[maybe_unused]] uint32_t clientID,
-    [[maybe_unused]] const SurfaceBufferInfo& inputImage,
-    [[maybe_unused]] const SurfaceBufferInfo& overlay,
+    [[maybe_unused]] const SurfaceBufferInfo& baseImage,
+    [[maybe_unused]] const SurfaceBufferInfo& foregroundImage,
     [[maybe_unused]] double hdrBrightnessRatio,
     [[maybe_unused]] SurfaceBufferInfo& outputImage)
 {
@@ -225,9 +225,9 @@ int VideoProcessingAlgorithmBase::DoCompositeSdrOnSingleLayerHdr([[maybe_unused]
 }
 
 int VideoProcessingAlgorithmBase::DoCompositeSdrOnDualLayerHdr([[maybe_unused]] uint32_t clientID,
-    [[maybe_unused]] const SurfaceBufferInfo& inputSdrImage,
-    [[maybe_unused]] const SurfaceBufferInfo& inputGainmap,
-    [[maybe_unused]] const SurfaceBufferInfo& overlay,
+    [[maybe_unused]] const SurfaceBufferInfo& baseImage,
+    [[maybe_unused]] const SurfaceBufferInfo& baseGainmap,
+    [[maybe_unused]] const SurfaceBufferInfo& foregroundImage,
     [[maybe_unused]] double hdrBrightnessRatio,
     [[maybe_unused]] SurfaceBufferInfo& outputSdrImage,
     [[maybe_unused]] SurfaceBufferInfo& outputGainmap)

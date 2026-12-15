@@ -35,10 +35,10 @@ public:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy) final;
     int DoDecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
-    int DoCompositeSdrOnSingleLayerHdr(uint32_t clientID, const SurfaceBufferInfo& inputImage,
-        const SurfaceBufferInfo& overlay, double hdrBrightnessRatio, SurfaceBufferInfo& outputImage) final;
-    int DoCompositeSdrOnDualLayerHdr(uint32_t clientID, const SurfaceBufferInfo& inputSdrImage,
-        const SurfaceBufferInfo& inputGainmap, const SurfaceBufferInfo& overlay, double hdrBrightnessRatio,
+    int DoCompositeSdrOnSingleLayerHdr(uint32_t clientID, const SurfaceBufferInfo& baseImage,
+        const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio, SurfaceBufferInfo& outputImage) final;
+    int DoCompositeSdrOnDualLayerHdr(uint32_t clientID, const SurfaceBufferInfo& baseImage,
+        const SurfaceBufferInfo& baseGainmap, const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
 
 protected:
@@ -63,11 +63,11 @@ protected:
     virtual int OnDecomposeImage(const std::string& clientName, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap);
     virtual int OnCompositeSdrOnSingleLayerHdr(const std::string& clientName,
-        const SurfaceBufferInfo& inputImage, const SurfaceBufferInfo& overlay, double hdrBrightnessRatio,
+        const SurfaceBufferInfo& baseImage, const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio,
         SurfaceBufferInfo& outputImage);
     virtual int OnCompositeSdrOnDualLayerHdr(const std::string& clientName,
-        const SurfaceBufferInfo& inputSdrImage, const SurfaceBufferInfo& inputGainmap,
-        const SurfaceBufferInfo& overlay, double hdrBrightnessRatio, SurfaceBufferInfo& outputSdrImage,
+        const SurfaceBufferInfo& baseImage, const SurfaceBufferInfo& baseGainmap,
+        const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio, SurfaceBufferInfo& outputSdrImage,
         SurfaceBufferInfo& outputGainmap);
     // Actual methods end
 

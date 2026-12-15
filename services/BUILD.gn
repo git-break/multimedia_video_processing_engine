@@ -86,7 +86,7 @@ ohos_shared_library("videoprocessingserviceimpl") {
     "algorithm/video_processing_algorithm_without_data.cpp",
     "utils/configuration_helper.cpp",
     "utils/surface_buffer_info.cpp",
-    "utils/overlay_info.cpp",
+    "utils/foreground_image_info.cpp",
     "utils/vpe_sa_utils.cpp",
   ]
   defines = [ "AMS_LOG_TAG = \"VideoProcessingService\"" ]
@@ -131,7 +131,7 @@ ohos_shared_library("videoprocessingservice") {
   output_values = get_target_outputs(":videoprocessingservice_interface")
   sources = [
     "src/video_processing_server.cpp",
-    "src/overlay_permission.cpp",
+    "src/sdr_on_hdr_composition_permission.cpp",
   ]
   sources += filter_include(output_values, [ "*.cpp" ])
   defines = [ "AMS_LOG_TAG = \"VideoProcessingService\"" ]

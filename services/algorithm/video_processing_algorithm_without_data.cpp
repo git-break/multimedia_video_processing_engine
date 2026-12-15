@@ -68,22 +68,22 @@ int VideoProcessingAlgorithmWithoutData::DoDecomposeImage(uint32_t clientID,
 }
 
 int VideoProcessingAlgorithmWithoutData::DoCompositeSdrOnSingleLayerHdr(uint32_t clientID,
-    const SurfaceBufferInfo& inputImage, const SurfaceBufferInfo& overlay, double hdrBrightnessRatio,
+    const SurfaceBufferInfo& baseImage, const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio,
     SurfaceBufferInfo& outputImage)
 {
     auto composite = &VideoProcessingAlgorithmWithoutData::OnCompositeSdrOnSingleLayerHdr;
-    return Execute(clientID, std::bind(composite, this, _1, inputImage, overlay, hdrBrightnessRatio,
+    return Execute(clientID, std::bind(composite, this, _1, baseImage, foregroundImage, hdrBrightnessRatio,
         std::ref(outputImage)), VPE_LOG_INFO);
 }
 
 int VideoProcessingAlgorithmWithoutData::DoCompositeSdrOnDualLayerHdr(uint32_t clientID,
-    const SurfaceBufferInfo& inputSdrImage, const SurfaceBufferInfo& inputGainmap,
-    const SurfaceBufferInfo& overlay, double hdrBrightnessRatio, SurfaceBufferInfo& outputSdrImage,
+    const SurfaceBufferInfo& baseImage, const SurfaceBufferInfo& baseGainmap,
+    const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio, SurfaceBufferInfo& outputSdrImage,
     SurfaceBufferInfo& outputGainmap)
 {
     auto composite = &VideoProcessingAlgorithmWithoutData::OnCompositeSdrOnDualLayerHdr;
-    return Execute(clientID, std::bind(composite, this, _1, inputSdrImage, inputGainmap, overlay, hdrBrightnessRatio,
-        std::ref(outputSdrImage), std::ref(outputGainmap)), VPE_LOG_INFO);
+    return Execute(clientID, std::bind(composite, this, _1, baseImage, baseGainmap, foregroundImage,
+        hdrBrightnessRatio, std::ref(outputSdrImage), std::ref(outputGainmap)), VPE_LOG_INFO);
 }
 
 int VideoProcessingAlgorithmWithoutData::OnSetParameter([[maybe_unused]] const std::string& clientName,
@@ -128,16 +128,16 @@ int VideoProcessingAlgorithmWithoutData::OnDecomposeImage([[maybe_unused]] const
 }
 
 int VideoProcessingAlgorithmWithoutData::OnCompositeSdrOnSingleLayerHdr(
-    [[maybe_unused]] const std::string& clientName, [[maybe_unused]] const SurfaceBufferInfo& inputImage,
-    [[maybe_unused]] const SurfaceBufferInfo& overlay, [[maybe_unused]] double hdrBrightnessRatio,
+    [[maybe_unused]] const std::string& clientName, [[maybe_unused]] const SurfaceBufferInfo& baseImage,
+    [[maybe_unused]] const SurfaceBufferInfo& foregroundImage, [[maybe_unused]] double hdrBrightnessRatio,
     [[maybe_unused]] SurfaceBufferInfo& outputImage)
 {
     return ReturnNotSupport(VPE_LOG_INFO);
 }
 
 int VideoProcessingAlgorithmWithoutData::OnCompositeSdrOnDualLayerHdr(
-    [[maybe_unused]] const std::string& clientName, [[maybe_unused]] const SurfaceBufferInfo& inputSdrImage,
-    [[maybe_unused]] const SurfaceBufferInfo& inputGainmap, [[maybe_unused]] const SurfaceBufferInfo& overlay,
+    [[maybe_unused]] const std::string& clientName, [[maybe_unused]] const SurfaceBufferInfo& baseImage,
+    [[maybe_unused]] const SurfaceBufferInfo& baseGainmap, [[maybe_unused]] const SurfaceBufferInfo& foregroundImage,
     [[maybe_unused]] double hdrBrightnessRatio, [[maybe_unused]] SurfaceBufferInfo& outputSdrImage,
     [[maybe_unused]] SurfaceBufferInfo& outputGainmap)
 {

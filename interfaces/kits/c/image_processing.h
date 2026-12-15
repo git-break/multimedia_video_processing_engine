@@ -124,14 +124,14 @@ bool OH_ImageProcessing_IsDecompositionSupported(
 /**
  * @brief Checks whether the device supports compositing an SDR image onto an HDR image.
  *
- * The SDR image can be a watermark or caption.
+ * The foreground SDR image can be a watermark or caption.
  * Both single-layer and dual-layer HDR images can be queried.
  *
  * For single-layer HDR, pass NULL for both gainmap parameters. For dual-layer HDR, provide both gainmaps.
  *
- * @param sourceImageInfo Input HDR image or SDR base image description.
- * @param sourceGainmapInfo Input gainmap description for dual-layer HDR.
- * @param overlayInfo Color space, pixel format, and metadata type of the additional SDR image.
+ * @param baseImageInfo Input HDR image or SDR base image description.
+ * @param baseGainmapInfo Input gainmap description for dual-layer HDR.
+ * @param foregroundImageInfo Color space, pixel format, and metadata type of the foreground SDR image.
  * @param destinationImageInfo Output HDR image or SDR base image description.
  * @param destinationGainmapInfo Output gainmap description for dual-layer HDR.
  * @return true if the device supports this combination for the caller, false otherwise.
@@ -139,9 +139,9 @@ bool OH_ImageProcessing_IsDecompositionSupported(
  * @since 26.1.0
  */
 bool OH_ImageProcessing_IsSdrOnHdrCompositionSupported(
-    const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
-    const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
-    const ImageProcessing_ColorSpaceInfo* overlayInfo,
+    const ImageProcessing_ColorSpaceInfo* baseImageInfo,
+    const ImageProcessing_ColorSpaceInfo* baseGainmapInfo,
+    const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
     const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
     const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo);
 
@@ -334,17 +334,17 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
 /**
  * @brief Composites an SDR image onto a dual-layer HDR image.
  *
- * The SDR image can be a watermark or caption.
+ * The foreground SDR image can be a watermark or caption.
  * The resulting image retains the dual-layer HDR representation
  * consisting of an SDR image and a gainmap.
  *
  * @see OH_ImageProcessing_IsSdrOnHdrCompositionSupported
  * @param imageProcessor An image processing instance pointer. The instance should be created with
  * type {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
- * @param sourceImage Input SDR image pointer.
- * @param sourceGainmap Input gainmap pointer.
- * @param overlay Pointer to the additional SDR image.
- * @param hdrBrightnessRatio Brightness multiplier applied only to the additional SDR image.
+ * @param baseImage SDR base image of the input dual-layer HDR image.
+ * @param baseGainmap Gainmap of the input dual-layer HDR image.
+ * @param foregroundImage SDR image to composite onto the HDR image.
+ * @param hdrBrightnessRatio Brightness multiplier applied only to the foreground SDR image.
  * Must be greater than or equal to 1.0.
  * @param destinationImage Output SDR image pointer.
  * @param destinationGainmap Output gainmap pointer.
@@ -361,21 +361,21 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
  * @since 26.1.0
  */
 ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_ImageProcessing* imageProcessor,
-    OH_PixelmapNative* sourceImage, OH_PixelmapNative* sourceGainmap, OH_PixelmapNative* overlay,
+    OH_PixelmapNative* baseImage, OH_PixelmapNative* baseGainmap, OH_PixelmapNative* foregroundImage,
     double hdrBrightnessRatio, OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap);
  
 /**
  * @brief Composites an SDR image onto a single-layer HDR image.
  *
- * The SDR image can be a watermark or caption.
+ * The foreground SDR image can be a watermark or caption.
  * The resulting image retains the single-layer HDR representation.
  *
  * @see OH_ImageProcessing_IsSdrOnHdrCompositionSupported
  * @param imageProcessor An image processing instance pointer. The instance should be created with
  * type {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
- * @param sourceImage Input HDR image pointer.
- * @param overlay Pointer to the additional SDR image.
- * @param hdrBrightnessRatio Brightness multiplier applied only to the additional SDR image.
+ * @param baseImage Input single-layer HDR image.
+ * @param foregroundImage SDR image to composite onto the HDR image.
+ * @param hdrBrightnessRatio Brightness multiplier applied only to the foreground SDR image.
  * Must be greater than or equal to 1.0.
  * @param destinationImage Output HDR image pointer.
  * @return {@link IMAGE_PROCESSING_SUCCESS} if processing image is successful. \n
@@ -391,7 +391,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_Image
  * @since 26.1.0
  */
 ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnSingleLayerHdr(OH_ImageProcessing* imageProcessor,
-    OH_PixelmapNative* sourceImage, OH_PixelmapNative* overlay, double hdrBrightnessRatio,
+    OH_PixelmapNative* baseImage, OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio,
     OH_PixelmapNative* destinationImage);
 #ifdef __cplusplus
 }

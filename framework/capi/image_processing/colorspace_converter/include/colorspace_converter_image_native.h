@@ -53,14 +53,14 @@ public:
     ImageProcessing_ErrorCode EnhanceDetail(const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
         std::shared_ptr<OHOS::Media::PixelMap>& destinationImage) override;
     ImageProcessing_ErrorCode CompositeSdrOnDualLayerHdr(
-        const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
-        const std::shared_ptr<OHOS::Media::PixelMap>& sourceGainmap,
-        const std::shared_ptr<OHOS::Media::PixelMap>& overlay, double hdrBrightnessRatio,
+        const std::shared_ptr<OHOS::Media::PixelMap>& baseImage,
+        const std::shared_ptr<OHOS::Media::PixelMap>& baseGainmap,
+        const std::shared_ptr<OHOS::Media::PixelMap>& foregroundImage, double hdrBrightnessRatio,
         std::shared_ptr<OHOS::Media::PixelMap>& destinationImage,
         std::shared_ptr<OHOS::Media::PixelMap>& destinationGainmap) override;
     ImageProcessing_ErrorCode CompositeSdrOnSingleLayerHdr(
-        const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
-        const std::shared_ptr<OHOS::Media::PixelMap>& overlay, double hdrBrightnessRatio,
+        const std::shared_ptr<OHOS::Media::PixelMap>& baseImage,
+        const std::shared_ptr<OHOS::Media::PixelMap>& foregroundImage, double hdrBrightnessRatio,
         std::shared_ptr<OHOS::Media::PixelMap>& destinationImage) override;
 private:
     ImageProcessing_ErrorCode CheckParameter();

@@ -39,11 +39,11 @@ public:
     virtual ImageProcessing_ErrorCode GenerateMetadata(OH_PixelmapNative* sourceImage) = 0;
     virtual ImageProcessing_ErrorCode EnhanceDetail(OH_PixelmapNative* sourceImage,
         OH_PixelmapNative* destinationImage) = 0;
-    virtual ImageProcessing_ErrorCode CompositeSdrOnDualLayerHdr(OH_PixelmapNative* sourceImage,
-        OH_PixelmapNative* sourceGainmap, OH_PixelmapNative* overlay, double hdrBrightnessRatio,
+    virtual ImageProcessing_ErrorCode CompositeSdrOnDualLayerHdr(OH_PixelmapNative* baseImage,
+        OH_PixelmapNative* baseGainmap, OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio,
         OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap) = 0;
-    virtual ImageProcessing_ErrorCode CompositeSdrOnSingleLayerHdr(OH_PixelmapNative* sourceImage,
-        OH_PixelmapNative* overlay, double hdrBrightnessRatio, OH_PixelmapNative* destinationImage) = 0;
+    virtual ImageProcessing_ErrorCode CompositeSdrOnSingleLayerHdr(OH_PixelmapNative* baseImage,
+        OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio, OH_PixelmapNative* destinationImage) = 0;
 
 protected:
     IImageProcessingNative() = default;

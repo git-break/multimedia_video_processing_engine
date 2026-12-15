@@ -108,5 +108,5 @@ ImageProcessing_ErrorCode ImageProcessingUtils::SetSurfaceBufferToPixelMap(const
 
 bool ImageProcessingUtils::IsSystemApp()
 {
-    return VideoProcessingManager::GetInstance().CheckOverlayPermission() == VPE_ALGO_ERR_OK;
+    return VideoProcessingManager::GetInstance().CheckSdrOnHdrCompositionPermission() == VPE_ALGO_ERR_OK;
 }

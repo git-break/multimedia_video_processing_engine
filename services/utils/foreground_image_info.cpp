@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "overlay_info.h"
+#include "foreground_image_info.h"
 #include "hdr_image.h"
 #include <memory>
 #include "message_parcel.h"
@@ -41,19 +41,19 @@ T *ReadInfo(Parcel &parcel)
 }
 } // namespace
 
-bool OverlayInfo::Marshalling(Parcel &parcel) const
+bool ForegroundImageInfo::Marshalling(Parcel &parcel) const
 {
     return hdrBrightnessRatio >= 1.0 && parcel.WriteDouble(hdrBrightnessRatio) && WriteBuffer(parcel, sdr);
 }
 
-bool OverlayInfo::ReadFromParcel(Parcel &parcel)
+bool ForegroundImageInfo::ReadFromParcel(Parcel &parcel)
 {
     return parcel.ReadDouble(hdrBrightnessRatio) && hdrBrightnessRatio >= 1.0 && ReadBuffer(parcel, sdr);
 }
 
-OverlayInfo *OverlayInfo::Unmarshalling(Parcel &parcel)
+ForegroundImageInfo *ForegroundImageInfo::Unmarshalling(Parcel &parcel)
 {
-    return ReadInfo<OverlayInfo>(parcel);
+    return ReadInfo<ForegroundImageInfo>(parcel);
 }
 
 bool HdrImage::IsValid(Type expected) const

@@ -136,23 +136,23 @@ VPEAlgoErrCode VideoProcessingManager::DecomposeImage(uint32_t clientID, const S
         VPE_LOG_INFO);
 }
 
-VPEAlgoErrCode VideoProcessingManager::CheckOverlayPermission()
+VPEAlgoErrCode VideoProcessingManager::CheckSdrOnHdrCompositionPermission()
 {
-    return Execute(std::bind(&VpeSa::CheckOverlayPermission, _1), VPE_LOG_INFO);
+    return Execute(std::bind(&VpeSa::CheckSdrOnHdrCompositionPermission, _1), VPE_LOG_INFO);
 }
 
-VPEAlgoErrCode VideoProcessingManager::CompositeSdrOnSingleLayerHdr(uint32_t clientID, const HdrImage& input,
-    const OverlayInfo& overlay, HdrImage& output)
+VPEAlgoErrCode VideoProcessingManager::CompositeSdrOnSingleLayerHdr(uint32_t clientID, const HdrImage& baseImage,
+    const ForegroundImageInfo& foregroundImage, HdrImage& output)
 {
-    return Execute(std::bind(&VpeSa::CompositeSdrOnSingleLayerHdr, _1, clientID, std::cref(input),
-        std::cref(overlay), std::ref(output)), VPE_LOG_INFO);
+    return Execute(std::bind(&VpeSa::CompositeSdrOnSingleLayerHdr, _1, clientID, std::cref(baseImage),
+        std::cref(foregroundImage), std::ref(output)), VPE_LOG_INFO);
 }
 
-VPEAlgoErrCode VideoProcessingManager::CompositeSdrOnDualLayerHdr(uint32_t clientID, const HdrImage& input,
-    const OverlayInfo& overlay, HdrImage& output)
+VPEAlgoErrCode VideoProcessingManager::CompositeSdrOnDualLayerHdr(uint32_t clientID, const HdrImage& baseImage,
+    const ForegroundImageInfo& foregroundImage, HdrImage& output)
 {
-    return Execute(std::bind(&VpeSa::CompositeSdrOnDualLayerHdr, _1, clientID, std::cref(input),
-        std::cref(overlay), std::ref(output)), VPE_LOG_INFO);
+    return Execute(std::bind(&VpeSa::CompositeSdrOnDualLayerHdr, _1, clientID, std::cref(baseImage),
+        std::cref(foregroundImage), std::ref(output)), VPE_LOG_INFO);
 }
 
 sptr<IVideoProcessingServiceManager> VideoProcessingManager::GetService()
