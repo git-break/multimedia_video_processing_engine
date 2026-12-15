@@ -13,14 +13,27 @@
  * limitations under the License.
  */
 
-#ifndef VPE_FOREGROUND_IMAGE_INFO_H
-#define VPE_FOREGROUND_IMAGE_INFO_H
+#ifndef VPE_SDR_ON_HDR_COMPOSITION_PARCEL_H
+#define VPE_SDR_ON_HDR_COMPOSITION_PARCEL_H
 
+#include <cstdint>
 #include <vector>
 #include "parcel.h"
 #include "surface_buffer.h"
 
 namespace OHOS {
+struct HdrImage : public Parcelable {
+    enum class Type : uint32_t { SINGLE = 1, DUAL = 2 };
+    Type type {Type::SINGLE};
+    // Single: HDR. Dual: SDR followed by gainmap.
+    std::vector<sptr<SurfaceBuffer>> images;
+    bool IsValid(Type expected) const;
+
+    bool ReadFromParcel(Parcel &parcel);
+    bool Marshalling(Parcel &parcel) const override;
+    static HdrImage *Unmarshalling(Parcel &parcel);
+};
+
 struct ForegroundImageInfo : public Parcelable {
     sptr<SurfaceBuffer> sdr;
     double hdrBrightnessRatio {1.0};
@@ -30,4 +43,4 @@ struct ForegroundImageInfo : public Parcelable {
     static ForegroundImageInfo *Unmarshalling(Parcel &parcel);
 };
 } // namespace OHOS
-#endif // VPE_FOREGROUND_IMAGE_INFO_H
+#endif // VPE_SDR_ON_HDR_COMPOSITION_PARCEL_H

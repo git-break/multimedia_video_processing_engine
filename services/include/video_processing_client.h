@@ -30,8 +30,7 @@
 #include "system_ability_load_callback_stub.h"
 
 #include "algorithm_errors.h"
-#include "hdr_image.h"
-#include "foreground_image_info.h"
+#include "sdr_on_hdr_composition_parcel.h"
 #include "surface_buffer_info.h"
 #include "video_processing_service_manager_proxy.h"
 #include "vpe_log.h"

@@ -86,7 +86,7 @@ ohos_shared_library("videoprocessingserviceimpl") {
     "algorithm/video_processing_algorithm_without_data.cpp",
     "utils/configuration_helper.cpp",
     "utils/surface_buffer_info.cpp",
-    "utils/foreground_image_info.cpp",
+    "utils/sdr_on_hdr_composition_parcel.cpp",
     "utils/vpe_sa_utils.cpp",
   ]
   defines = [ "AMS_LOG_TAG = \"VideoProcessingService\"" ]

@@ -14,8 +14,8 @@
  */
 
 sequenceable SurfaceBufferInfo..OHOS.SurfaceBufferInfo;
-sequenceable ForegroundImageInfo..OHOS.ForegroundImageInfo;
-sequenceable HdrImage..OHOS.HdrImage;
+sequenceable SdrOnHdrCompositionParcel..OHOS.ForegroundImageInfo;
+sequenceable SdrOnHdrCompositionParcel..OHOS.HdrImage;
 
 interface OHOS.IVideoProcessingServiceManager {
     void LoadInfo([in] int key, [out] SurfaceBufferInfo bufferInfo);

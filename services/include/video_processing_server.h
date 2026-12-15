@@ -30,8 +30,7 @@
 #include "event_runner.h"
 #include "ipc_types.h"
 
-#include "hdr_image.h"
-#include "foreground_image_info.h"
+#include "sdr_on_hdr_composition_parcel.h"
 #include "video_processing_algorithm_factory.h"
 #include "video_processing_service_manager_stub.h"
 #include "vpe_log.h"

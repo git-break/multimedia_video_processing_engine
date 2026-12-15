@@ -13,8 +13,7 @@
  * limitations under the License.
  */
 
-#include "foreground_image_info.h"
-#include "hdr_image.h"
+#include "sdr_on_hdr_composition_parcel.h"
 #include <memory>
 #include "message_parcel.h"
 
