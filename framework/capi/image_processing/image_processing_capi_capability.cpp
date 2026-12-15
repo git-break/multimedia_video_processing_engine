@@ -209,7 +209,7 @@ bool ConvertOverlayInfo(const ImageProcessing_ColorSpaceInfo* info, ColorSpaceIn
 }
 } // namespace
 
-bool ImageProcessingCapiCapability::CheckBlendOverlaySupport(
+bool ImageProcessingCapiCapability::CheckSdrOnHdrCompositionSupport(
     const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
     const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
     const ImageProcessing_ColorSpaceInfo* overlayInfo,
@@ -228,7 +228,7 @@ bool ImageProcessingCapiCapability::CheckBlendOverlaySupport(
     }
     using Query = bool (*)(const ColorSpaceInfo*, const ColorSpaceInfo*, const ColorSpaceInfo*,
         const ColorSpaceInfo*, const ColorSpaceInfo*);
-    auto query = reinterpret_cast<Query>(dlsym(mLibHandle, "ImageProcessing_IsBlendOverlaySupported"));
+    auto query = reinterpret_cast<Query>(dlsym(mLibHandle, "ImageProcessing_IsSdrOnHdrCompositionSupported"));
     return query && query(&source, dual ? &gain : nullptr, &foreground, &destination, dual ? &outGain : nullptr);
 }
 

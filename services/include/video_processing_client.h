@@ -182,24 +182,24 @@ public:
 
     VPEAlgoErrCode CheckOverlayPermission();
     /**
-     * @brief Blend an SDR overlay with a single-layer HDR image.
+     * @brief Composite an SDR image onto a single-layer HDR image.
      * @param clientID Client ID returned by {@link Create}.
      * @param input Source HDR image.
      * @param overlay SDR image and brightness ratio.
      * @param output Destination HDR image.
-     * @return VPE_ALGO_ERR_OK if blending succeeds, otherwise an algorithm error code.
+     * @return VPE_ALGO_ERR_OK if composition succeeds, otherwise an algorithm error code.
      */
-    VPEAlgoErrCode BlendOverlayWithSingleLayerHdr(uint32_t clientID, const HdrImage& input,
+    VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(uint32_t clientID, const HdrImage& input,
         const OverlayInfo& overlay, HdrImage& output);
     /**
-     * @brief Blend an SDR overlay with a dual-layer HDR image.
+     * @brief Composite an SDR image onto a dual-layer HDR image.
      * @param clientID Client ID returned by {@link Create}.
      * @param input Source HDR image.
      * @param overlay SDR image and brightness ratio.
      * @param output Destination HDR image.
-     * @return VPE_ALGO_ERR_OK if blending succeeds, otherwise an algorithm error code.
+     * @return VPE_ALGO_ERR_OK if composition succeeds, otherwise an algorithm error code.
      */
-    VPEAlgoErrCode BlendOverlayWithDualLayerHdr(uint32_t clientID, const HdrImage& input,
+    VPEAlgoErrCode CompositeSdrOnDualLayerHdr(uint32_t clientID, const HdrImage& input,
         const OverlayInfo& overlay, HdrImage& output);
 
 private:

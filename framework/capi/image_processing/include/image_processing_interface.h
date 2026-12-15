@@ -39,10 +39,10 @@ public:
     virtual ImageProcessing_ErrorCode GenerateMetadata(OH_PixelmapNative* sourceImage) = 0;
     virtual ImageProcessing_ErrorCode EnhanceDetail(OH_PixelmapNative* sourceImage,
         OH_PixelmapNative* destinationImage) = 0;
-    virtual ImageProcessing_ErrorCode BlendOverlayWithDualLayerHdr(OH_PixelmapNative* sourceImage,
+    virtual ImageProcessing_ErrorCode CompositeSdrOnDualLayerHdr(OH_PixelmapNative* sourceImage,
         OH_PixelmapNative* sourceGainmap, OH_PixelmapNative* overlay, double hdrBrightnessRatio,
         OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap) = 0;
-    virtual ImageProcessing_ErrorCode BlendOverlayWithSingleLayerHdr(OH_PixelmapNative* sourceImage,
+    virtual ImageProcessing_ErrorCode CompositeSdrOnSingleLayerHdr(OH_PixelmapNative* sourceImage,
         OH_PixelmapNative* overlay, double hdrBrightnessRatio, OH_PixelmapNative* destinationImage) = 0;
 
 protected:

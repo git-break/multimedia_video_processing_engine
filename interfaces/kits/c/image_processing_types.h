@@ -127,15 +127,15 @@ extern const int32_t IMAGE_PROCESSING_TYPE_METADATA_GENERATION;
 extern const int32_t IMAGE_PROCESSING_TYPE_DETAIL_ENHANCER;
 
 /**
- * @brief Processing type for blending an SDR overlay image onto an HDR image.
+ * @brief Processing type for compositing an SDR image onto an HDR image.
  *
- * Use {@link OH_ImageProcessing_IsBlendOverlaySupported} to check support for single-layer or dual-layer HDR.
+ * Use {@link OH_ImageProcessing_IsSdrOnHdrCompositionSupported} to check support for single-layer or dual-layer HDR.
  *
  * @see OH_ImageProcessing_Create
  * @systemapi
  * @since 26.1.0
  */
-extern const int32_t IMAGE_PROCESSING_TYPE_BLEND_OVERLAY;
+extern const int32_t IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION;
 
 /**
  * @brief The key is used to specify the quality level for image detail enhancement.

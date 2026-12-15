@@ -64,9 +64,9 @@ public:
     ErrCode DecomposeImage(int32_t clientID, const SurfaceBufferInfo& inputImage, SurfaceBufferInfo& outputSdrImage,
         SurfaceBufferInfo& outputGainmap) final;
     ErrCode CheckOverlayPermission() final;
-    ErrCode BlendOverlayWithSingleLayerHdr(int32_t clientID, const HdrImage& input,
+    ErrCode CompositeSdrOnSingleLayerHdr(int32_t clientID, const HdrImage& input,
         const OverlayInfo& overlay, HdrImage& output) final;
-    ErrCode BlendOverlayWithDualLayerHdr(int32_t clientID, const HdrImage& input,
+    ErrCode CompositeSdrOnDualLayerHdr(int32_t clientID, const HdrImage& input,
         const OverlayInfo& overlay, HdrImage& output) final;
 
 private:

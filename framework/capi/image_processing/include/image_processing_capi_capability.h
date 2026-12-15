@@ -121,7 +121,7 @@ public:
     bool CheckDecompositionSupport(const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
         const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
         const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo);
-    bool CheckBlendOverlaySupport(
+    bool CheckSdrOnHdrCompositionSupport(
         const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
         const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
         const ImageProcessing_ColorSpaceInfo* overlayInfo,

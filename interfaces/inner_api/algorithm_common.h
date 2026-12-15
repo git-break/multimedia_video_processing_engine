@@ -123,7 +123,7 @@ enum class ColorSpaceConverterType {
     DECOMPOSE_ALGO_TYPE, // 单层HDR图片-> SDR + gainmap
     CAL_GAINMAP_ALGO_TYPE, // 单层HDR图片 + SDR -> gainmap
     VIDEO_AIHDR_GTM_ALGO_TYPE, // HDR视频 + SDR -> HDR
-    BLEND_OVERLAY_ALGO_TYPE,  // HDR Overlay Blend (双层HDR + SDR -> 双层HDR / 单层HDR + SDR -> 单层HDR)
+    SDR_ON_HDR_COMPOSITION_ALGO_TYPE,  // Composite SDR onto single-layer or dual-layer HDR.
 };
 
 enum class VideoMetadataGeneratorStyle {

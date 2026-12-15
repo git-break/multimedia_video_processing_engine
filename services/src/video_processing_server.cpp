@@ -167,7 +167,7 @@ ErrCode VideoProcessingServer::DecomposeImage(int32_t clientID, const SurfaceBuf
         std::bind(&VpeAlgo::DecomposeImage, _1, _2, inputImage, outputSdrImage, outputGainmap), VPE_LOG_INFO);
 }
 
-ErrCode VideoProcessingServer::BlendOverlayWithSingleLayerHdr(int32_t clientID, const HdrImage& input,
+ErrCode VideoProcessingServer::CompositeSdrOnSingleLayerHdr(int32_t clientID, const HdrImage& input,
     const OverlayInfo& overlay, HdrImage& output)
 {
     CHECK_AND_RETURN_RET_LOG(CheckOverlayPermission() == VPE_ALGO_ERR_OK,
@@ -182,14 +182,14 @@ ErrCode VideoProcessingServer::BlendOverlayWithSingleLayerHdr(int32_t clientID, 
     layer.surfacebuffer = overlay.sdr;
     dest.surfacebuffer = output.images[0];
     return Execute(clientID, [&](AlgoPtr& algorithm, uint32_t id) {
-        auto result = algorithm->BlendOverlayWithSingleLayerHdr(id, source, layer,
+        auto result = algorithm->CompositeSdrOnSingleLayerHdr(id, source, layer,
             overlay.hdrBrightnessRatio, dest);
         output.images[0] = dest.surfacebuffer;
         return result;
     }, VPE_LOG_INFO);
 }
 
-ErrCode VideoProcessingServer::BlendOverlayWithDualLayerHdr(int32_t clientID, const HdrImage& input,
+ErrCode VideoProcessingServer::CompositeSdrOnDualLayerHdr(int32_t clientID, const HdrImage& input,
     const OverlayInfo& overlay, HdrImage& output)
 {
     CHECK_AND_RETURN_RET_LOG(CheckOverlayPermission() == VPE_ALGO_ERR_OK,
@@ -208,7 +208,7 @@ ErrCode VideoProcessingServer::BlendOverlayWithDualLayerHdr(int32_t clientID, co
     gain.surfacebuffer = input.images[1];
     outGain.surfacebuffer = output.images[1];
     return Execute(clientID, [&](AlgoPtr& algorithm, uint32_t id) {
-        auto result = algorithm->BlendOverlayWithDualLayerHdr(id, source, gain, layer,
+        auto result = algorithm->CompositeSdrOnDualLayerHdr(id, source, gain, layer,
             overlay.hdrBrightnessRatio, dest, outGain);
         output.images[0] = dest.surfacebuffer;
         output.images[1] = outGain.surfacebuffer;

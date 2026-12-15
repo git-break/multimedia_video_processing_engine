@@ -181,7 +181,7 @@ VPEAlgoErrCode ColorSpaceConverterFwk::DecomposeImage(const sptr<SurfaceBuffer> 
     return VPE_ALGO_ERR_OK;
 }
 
-VPEAlgoErrCode ColorSpaceConverterFwk::BlendOverlayWithDualLayerHdr(const sptr<SurfaceBuffer> &inputSdrImage,
+VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnDualLayerHdr(const sptr<SurfaceBuffer> &inputSdrImage,
     const sptr<SurfaceBuffer> &inputGainmap, const sptr<SurfaceBuffer> &overlay, double hdrBrightnessRatio,
     const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap)
 {
@@ -200,14 +200,14 @@ VPEAlgoErrCode ColorSpaceConverterFwk::BlendOverlayWithDualLayerHdr(const sptr<S
         "Set parameter failed, ret: %{public}d", ret);
 
     VPE_SYNC_TRACE;
-    ret = impl_->BlendOverlayWithDualLayerHdr(inputSdrImage, inputGainmap, overlay, hdrBrightnessRatio,
+    ret = impl_->CompositeSdrOnDualLayerHdr(inputSdrImage, inputGainmap, overlay, hdrBrightnessRatio,
         outputSdrImage, outputGainmap);
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, VPE_ALGO_ERR_UNKNOWN,
-        "Blend overlay with dual layer hdr failed, ret: %{public}d", ret);
+        "Composite SDR on dual layer hdr failed, ret: %{public}d", ret);
     return VPE_ALGO_ERR_OK;
 }
 
-VPEAlgoErrCode ColorSpaceConverterFwk::BlendOverlayWithSingleLayerHdr(const sptr<SurfaceBuffer> &inputImage,
+VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnSingleLayerHdr(const sptr<SurfaceBuffer> &inputImage,
     const sptr<SurfaceBuffer> &overlay, double hdrBrightnessRatio, const sptr<SurfaceBuffer> &outputImage)
 {
     CHECK_AND_RETURN_RET_LOG(parameter_ != std::nullopt, VPE_ALGO_ERR_INVALID_VAL, "Parameter is not set");
@@ -224,9 +224,9 @@ VPEAlgoErrCode ColorSpaceConverterFwk::BlendOverlayWithSingleLayerHdr(const sptr
         "Set parameter failed, ret: %{public}d", ret);
 
     VPE_SYNC_TRACE;
-    ret = impl_->BlendOverlayWithSingleLayerHdr(inputImage, overlay, hdrBrightnessRatio, outputImage);
+    ret = impl_->CompositeSdrOnSingleLayerHdr(inputImage, overlay, hdrBrightnessRatio, outputImage);
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, VPE_ALGO_ERR_UNKNOWN,
-        "Blend overlay with single layer hdr failed, ret: %{public}d", ret);
+        "Composite SDR on single layer hdr failed, ret: %{public}d", ret);
     return VPE_ALGO_ERR_OK;
 }
 

@@ -31,7 +31,7 @@ const int32_t IMAGE_PROCESSING_TYPE_COMPOSITION = 0x2;
 const int32_t IMAGE_PROCESSING_TYPE_DECOMPOSITION = 0x4;
 const int32_t IMAGE_PROCESSING_TYPE_METADATA_GENERATION = 0x8;
 const int32_t IMAGE_PROCESSING_TYPE_DETAIL_ENHANCER = 0x10;
-const int32_t IMAGE_PROCESSING_TYPE_BLEND_OVERLAY = 0x20;
+const int32_t IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION = 0x20;
 const char* IMAGE_DETAIL_ENHANCER_PARAMETER_KEY_QUALITY_LEVEL = "QualityLevel";
 
 namespace {
@@ -96,7 +96,7 @@ bool OH_ImageProcessing_IsDecompositionSupported(
     return flag;
 }
 
-bool OH_ImageProcessing_IsBlendOverlaySupported(
+bool OH_ImageProcessing_IsSdrOnHdrCompositionSupported(
     const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
     const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
     const ImageProcessing_ColorSpaceInfo* overlayInfo,
@@ -109,7 +109,7 @@ bool OH_ImageProcessing_IsBlendOverlaySupported(
     }
     auto& capability = ImageProcessingCapiCapability::Get();
     capability.LoadLibrary();
-    bool supported = capability.CheckBlendOverlaySupport(sourceImageInfo, sourceGainmapInfo, overlayInfo,
+    bool supported = capability.CheckSdrOnHdrCompositionSupport(sourceImageInfo, sourceGainmapInfo, overlayInfo,
         destinationImageInfo, destinationGainmapInfo);
     capability.UnloadLibrary();
     return supported;
@@ -125,9 +125,9 @@ bool OH_ImageProcessing_IsMetadataGenerationSupported(const ImageProcessing_Colo
 
 ImageProcessing_ErrorCode OH_ImageProcessing_Create(OH_ImageProcessing** imageProcessor, int type)
 {
-    // System API restriction: IMAGE_PROCESSING_TYPE_BLEND_OVERLAY is restricted to system applications.
-    if (type == IMAGE_PROCESSING_TYPE_BLEND_OVERLAY && !ImageProcessingUtils::IsSystemApp()) {
-        VPE_LOGE("BLEND_OVERLAY is a system API, non-system app is not permitted!");
+    // System API restriction: IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION is restricted to system applications.
+    if (type == IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION && !ImageProcessingUtils::IsSystemApp()) {
+        VPE_LOGE("SDR_ON_HDR_COMPOSITION is a system API, non-system app is not permitted!");
         return IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED;
     }
     return OH_ImageProcessing::Create(imageProcessor, type, ImageProcessingCapiCapability::Get().GetOpenGLContext(),
@@ -199,31 +199,31 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
     });
 }
 
-ImageProcessing_ErrorCode OH_ImageProcessing_BlendOverlayWithDualLayerHdr(OH_ImageProcessing* imageProcessor,
+ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_ImageProcessing* imageProcessor,
     OH_PixelmapNative* sourceImage, OH_PixelmapNative* sourceGainmap, OH_PixelmapNative* overlay,
     double hdrBrightnessRatio, OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap)
 {
     CHECK_AND_RETURN_RET_LOG(ImageProcessingUtils::IsSystemApp(), IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED,
-        "BLEND_OVERLAY is a system API, non-system app is not permitted!");
+        "SDR_ON_HDR_COMPOSITION is a system API, non-system app is not permitted!");
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     return CallImageProcessing(imageProcessor, [&sourceImage, &sourceGainmap, &overlay, &hdrBrightnessRatio,
         &destinationImage, &destinationGainmap](std::shared_ptr<IImageProcessingNative>& obj) {
-        return obj->BlendOverlayWithDualLayerHdr(sourceImage, sourceGainmap, overlay, hdrBrightnessRatio,
+        return obj->CompositeSdrOnDualLayerHdr(sourceImage, sourceGainmap, overlay, hdrBrightnessRatio,
             destinationImage, destinationGainmap);
     });
 }
 
-ImageProcessing_ErrorCode OH_ImageProcessing_BlendOverlayWithSingleLayerHdr(OH_ImageProcessing* imageProcessor,
+ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnSingleLayerHdr(OH_ImageProcessing* imageProcessor,
     OH_PixelmapNative* sourceImage, OH_PixelmapNative* overlay, double hdrBrightnessRatio,
     OH_PixelmapNative* destinationImage)
 {
     CHECK_AND_RETURN_RET_LOG(ImageProcessingUtils::IsSystemApp(), IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED,
-        "BLEND_OVERLAY is a system API, non-system app is not permitted!");
+        "SDR_ON_HDR_COMPOSITION is a system API, non-system app is not permitted!");
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     return CallImageProcessing(imageProcessor, [&sourceImage, &overlay, &hdrBrightnessRatio,
         &destinationImage](std::shared_ptr<IImageProcessingNative>& obj) {
-        return obj->BlendOverlayWithSingleLayerHdr(sourceImage, overlay, hdrBrightnessRatio, destinationImage);
+        return obj->CompositeSdrOnSingleLayerHdr(sourceImage, overlay, hdrBrightnessRatio, destinationImage);
     });
 }

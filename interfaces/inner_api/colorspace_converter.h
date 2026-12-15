@@ -108,7 +108,7 @@ public:
         const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) = 0;
 
     /* *
-     * @brief 用于双层HDR图片的Overlay Blend。输出为新双层HDR图片的SDR图片和gainmap。
+     * @brief 将 SDR 图像合成到双层 HDR 图像上。输出为新双层HDR图片的SDR图片和gainmap。
      * @syscap
      * @param inputSdrImage 输入的双层HDR图片的SDR图片部分
      * @param inputGainmap 输入的双层HDR图片的gainmap部分
@@ -119,12 +119,12 @@ public:
      * @return 返回错误码VPEAlgoErrCode
      * @since 26.1.0
      */
-    virtual VPEAlgoErrCode BlendOverlayWithDualLayerHdr(const sptr<SurfaceBuffer> &inputSdrImage,
+    virtual VPEAlgoErrCode CompositeSdrOnDualLayerHdr(const sptr<SurfaceBuffer> &inputSdrImage,
         const sptr<SurfaceBuffer> &inputGainmap, const sptr<SurfaceBuffer> &overlay, double hdrBrightnessRatio,
         const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) = 0;
 
     /* *
-     * @brief 用于单层HDR图片的Overlay Blend。输出为新单层HDR图片。
+     * @brief 将 SDR 图像合成到单层 HDR 图像上。输出为新单层HDR图片。
      * @syscap
      * @param inputImage 输入的单层HDR图片
      * @param overlay 输入的 SDR 叠加图像，如水印或字幕。
@@ -133,7 +133,7 @@ public:
      * @return 返回错误码VPEAlgoErrCode
      * @since 26.1.0
      */
-    virtual VPEAlgoErrCode BlendOverlayWithSingleLayerHdr(const sptr<SurfaceBuffer> &inputImage,
+    virtual VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(const sptr<SurfaceBuffer> &inputImage,
         const sptr<SurfaceBuffer> &overlay, double hdrBrightnessRatio,
         const sptr<SurfaceBuffer> &outputImage) = 0;
 

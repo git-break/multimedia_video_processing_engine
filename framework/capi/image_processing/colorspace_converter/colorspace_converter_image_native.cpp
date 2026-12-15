@@ -179,7 +179,7 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::EnhanceDetail(
     return IMAGE_PROCESSING_SUCCESS;
 }
 
-ImageProcessing_ErrorCode ColorspaceConverterImageNative::BlendOverlayWithDualLayerHdr(
+ImageProcessing_ErrorCode ColorspaceConverterImageNative::CompositeSdrOnDualLayerHdr(
     const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
     const std::shared_ptr<OHOS::Media::PixelMap>& sourceGainmap,
     const std::shared_ptr<OHOS::Media::PixelMap>& overlay, double hdrBrightnessRatio,
@@ -188,7 +188,7 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::BlendOverlayWithDualLa
 {
     CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
         IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
-        "BlendOverlayWithDualLayerHdr image is not initialized!");
+        "CompositeSdrOnDualLayerHdr image is not initialized!");
     ColorSpaceConverterParameter parameter;
     parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
     auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
@@ -214,20 +214,20 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::BlendOverlayWithDualLa
     ret = ConvertPixelmapToSurfaceBuffer(destinationGainmap, destinationGainmapSurfaceBuffer);
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
     ret = ImageProcessingUtils::InnerErrorToCAPI(
-        colorspaceConverter_->BlendOverlayWithDualLayerHdr(sourceImageSurfaceBuffer, sourceGainmapSurfaceBuffer,
+        colorspaceConverter_->CompositeSdrOnDualLayerHdr(sourceImageSurfaceBuffer, sourceGainmapSurfaceBuffer,
         overlaySurfaceBuffer, hdrBrightnessRatio, destinationImageSurfaceBuffer, destinationGainmapSurfaceBuffer));
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "process failed!");
     return ret;
 }
 
-ImageProcessing_ErrorCode ColorspaceConverterImageNative::BlendOverlayWithSingleLayerHdr(
+ImageProcessing_ErrorCode ColorspaceConverterImageNative::CompositeSdrOnSingleLayerHdr(
     const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
     const std::shared_ptr<OHOS::Media::PixelMap>& overlay, double hdrBrightnessRatio,
     std::shared_ptr<OHOS::Media::PixelMap>& destinationImage)
 {
     CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
         IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
-        "BlendOverlayWithSingleLayerHdr image is not initialized!");
+        "CompositeSdrOnSingleLayerHdr image is not initialized!");
     ColorSpaceConverterParameter parameter;
     parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
     auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
@@ -246,7 +246,7 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::BlendOverlayWithSingle
     ret = ConvertPixelmapToSurfaceBuffer(destinationImage, destinationImageSurfaceBuffer);
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
     ret = ImageProcessingUtils::InnerErrorToCAPI(
-        colorspaceConverter_->BlendOverlayWithSingleLayerHdr(sourceImageSurfaceBuffer, overlaySurfaceBuffer,
+        colorspaceConverter_->CompositeSdrOnSingleLayerHdr(sourceImageSurfaceBuffer, overlaySurfaceBuffer,
         hdrBrightnessRatio, destinationImageSurfaceBuffer));
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "process failed!");
     return ret;

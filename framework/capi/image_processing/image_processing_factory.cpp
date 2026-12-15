@@ -40,7 +40,7 @@ const std::unordered_map<int, std::function<std::shared_ptr<IImageProcessingNati
     { IMAGE_PROCESSING_TYPE_COMPOSITION, Create<ColorspaceConverterImageNative> },
     { IMAGE_PROCESSING_TYPE_DECOMPOSITION, Create<ColorspaceConverterImageNative> },
     { IMAGE_PROCESSING_TYPE_METADATA_GENERATION, Create<MetadataGeneratorImageNative> },
-    { IMAGE_PROCESSING_TYPE_BLEND_OVERLAY, Create<ColorspaceConverterImageNative> },
+    { IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION, Create<ColorspaceConverterImageNative> },
     // ...
 };
 // VPE feature map end
