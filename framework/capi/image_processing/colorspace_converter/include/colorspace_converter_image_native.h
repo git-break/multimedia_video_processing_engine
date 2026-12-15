@@ -59,7 +59,7 @@ public:
         std::shared_ptr<OHOS::Media::PixelMap>& destinationImage,
         std::shared_ptr<OHOS::Media::PixelMap>& destinationGainmap) override;
     ImageProcessing_ErrorCode CompositeSdrOnSingleLayerHdr(
-        const std::shared_ptr<OHOS::Media::PixelMap>& baseImage,
+        const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
         const std::shared_ptr<OHOS::Media::PixelMap>& foregroundImage, double hdrBrightnessRatio,
         std::shared_ptr<OHOS::Media::PixelMap>& destinationImage) override;
 private:

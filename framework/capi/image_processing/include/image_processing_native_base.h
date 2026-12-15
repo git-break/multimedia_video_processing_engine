@@ -47,7 +47,7 @@ public:
     ImageProcessing_ErrorCode CompositeSdrOnDualLayerHdr(OH_PixelmapNative* baseImage,
         OH_PixelmapNative* baseGainmap, OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio,
         OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap) final;
-    ImageProcessing_ErrorCode CompositeSdrOnSingleLayerHdr(OH_PixelmapNative* baseImage,
+    ImageProcessing_ErrorCode CompositeSdrOnSingleLayerHdr(OH_PixelmapNative* sourceImage,
         OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio, OH_PixelmapNative* destinationImage) final;
 protected:
     explicit ImageProcessingNativeBase();
@@ -81,7 +81,7 @@ protected:
         std::shared_ptr<OHOS::Media::PixelMap>& destinationImage,
         std::shared_ptr<OHOS::Media::PixelMap>& destinationGainmap);
     virtual ImageProcessing_ErrorCode CompositeSdrOnSingleLayerHdr(
-        const std::shared_ptr<OHOS::Media::PixelMap>& baseImage,
+        const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
         const std::shared_ptr<OHOS::Media::PixelMap>& foregroundImage, double hdrBrightnessRatio,
         std::shared_ptr<OHOS::Media::PixelMap>& destinationImage);
 

@@ -42,7 +42,7 @@ public:
     virtual VPEAlgoErrCode CompositeSdrOnDualLayerHdr(const sptr<SurfaceBuffer> &baseImage,
         const sptr<SurfaceBuffer> &baseGainmap, const sptr<SurfaceBuffer> &foregroundImage, double hdrBrightnessRatio,
         const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) = 0;
-    virtual VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(const sptr<SurfaceBuffer> &baseImage,
+    virtual VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(const sptr<SurfaceBuffer> &sourceImage,
         const sptr<SurfaceBuffer> &foregroundImage, double hdrBrightnessRatio,
         const sptr<SurfaceBuffer> &outputImage) = 0;
 };

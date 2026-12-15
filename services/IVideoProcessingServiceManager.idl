@@ -30,7 +30,7 @@ interface OHOS.IVideoProcessingServiceManager {
         [inout] SurfaceBufferInfo outputHdrImage, [in] boolean legacy);
     void DecomposeImage([in] int clientID, [in] SurfaceBufferInfo inputImage, [inout] SurfaceBufferInfo outputSdrImage,
         [inout] SurfaceBufferInfo outputGainmap);
-    void CompositeSdrOnSingleLayerHdr([in] int clientID, [in] HdrImage baseImage,
+    void CompositeSdrOnSingleLayerHdr([in] int clientID, [in] HdrImage sourceImage,
         [in] ForegroundImageInfo foregroundImage, [inout] HdrImage output);
     void CompositeSdrOnDualLayerHdr([in] int clientID, [in] HdrImage baseImage,
         [in] ForegroundImageInfo foregroundImage, [inout] HdrImage output);

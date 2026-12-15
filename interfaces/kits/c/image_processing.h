@@ -373,7 +373,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_Image
  * @see OH_ImageProcessing_IsSdrOnHdrCompositionSupported
  * @param imageProcessor An image processing instance pointer. The instance should be created with
  * type {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
- * @param baseImage Input single-layer HDR image.
+ * @param sourceImage Input single-layer HDR image.
  * @param foregroundImage SDR image to composite onto the HDR image.
  * @param hdrBrightnessRatio Brightness multiplier applied only to the foreground SDR image.
  * Must be greater than or equal to 1.0.
@@ -391,7 +391,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_Image
  * @since 26.1.0
  */
 ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnSingleLayerHdr(OH_ImageProcessing* imageProcessor,
-    OH_PixelmapNative* baseImage, OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio,
+    OH_PixelmapNative* sourceImage, OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio,
     OH_PixelmapNative* destinationImage);
 #ifdef __cplusplus
 }

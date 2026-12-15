@@ -183,12 +183,12 @@ public:
     /**
      * @brief Composite an SDR image onto a single-layer HDR image.
      * @param clientID Client ID returned by {@link Create}.
-     * @param baseImage Input HDR image.
+     * @param sourceImage Input HDR image.
      * @param foregroundImage SDR image and brightness ratio.
      * @param output Destination HDR image.
      * @return VPE_ALGO_ERR_OK if composition succeeds, otherwise an algorithm error code.
      */
-    VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(uint32_t clientID, const HdrImage& baseImage,
+    VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(uint32_t clientID, const HdrImage& sourceImage,
         const ForegroundImageInfo& foregroundImage, HdrImage& output);
     /**
      * @brief Composite an SDR image onto a dual-layer HDR image.

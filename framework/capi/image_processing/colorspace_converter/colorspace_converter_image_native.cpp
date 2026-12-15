@@ -221,7 +221,7 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::CompositeSdrOnDualLaye
 }
 
 ImageProcessing_ErrorCode ColorspaceConverterImageNative::CompositeSdrOnSingleLayerHdr(
-    const std::shared_ptr<OHOS::Media::PixelMap>& baseImage,
+    const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
     const std::shared_ptr<OHOS::Media::PixelMap>& foregroundImage, double hdrBrightnessRatio,
     std::shared_ptr<OHOS::Media::PixelMap>& destinationImage)
 {
@@ -232,21 +232,21 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::CompositeSdrOnSingleLa
     parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
     auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "cSetParameter failed!");
-    CHECK_AND_RETURN_RET_LOG(baseImage != nullptr && foregroundImage != nullptr && destinationImage != nullptr,
-        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "baseImage or destinationImage is null!");
+    CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && foregroundImage != nullptr && destinationImage != nullptr,
+        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
-    sptr<SurfaceBuffer> baseImageSurfaceBuffer = nullptr;
+    sptr<SurfaceBuffer> sourceImageSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> foregroundSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> destinationImageSurfaceBuffer = nullptr;
-    ret = ConvertPixelmapToSurfaceBuffer(baseImage, baseImageSurfaceBuffer);
+    ret = ConvertPixelmapToSurfaceBuffer(sourceImage, sourceImageSurfaceBuffer);
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
     ret = ConvertPixelmapToSurfaceBuffer(foregroundImage, foregroundSurfaceBuffer);
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
     ret = ConvertPixelmapToSurfaceBuffer(destinationImage, destinationImageSurfaceBuffer);
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "convert to surface buffer failed!");
     ret = ImageProcessingUtils::InnerErrorToCAPI(
-        colorspaceConverter_->CompositeSdrOnSingleLayerHdr(baseImageSurfaceBuffer, foregroundSurfaceBuffer,
+        colorspaceConverter_->CompositeSdrOnSingleLayerHdr(sourceImageSurfaceBuffer, foregroundSurfaceBuffer,
         hdrBrightnessRatio, destinationImageSurfaceBuffer));
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "process failed!");
     return ret;

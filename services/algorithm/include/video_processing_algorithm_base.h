@@ -41,7 +41,7 @@ public:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy) final;
     int DecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
-    int CompositeSdrOnSingleLayerHdr(uint32_t clientID, const SurfaceBufferInfo& baseImage,
+    int CompositeSdrOnSingleLayerHdr(uint32_t clientID, const SurfaceBufferInfo& sourceImage,
         const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio, SurfaceBufferInfo& outputImage) final;
     int CompositeSdrOnDualLayerHdr(uint32_t clientID, const SurfaceBufferInfo& baseImage,
         const SurfaceBufferInfo& baseGainmap, const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio,
@@ -95,7 +95,7 @@ protected:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy);
     virtual int DoDecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap);
-    virtual int DoCompositeSdrOnSingleLayerHdr(uint32_t clientID, const SurfaceBufferInfo& baseImage,
+    virtual int DoCompositeSdrOnSingleLayerHdr(uint32_t clientID, const SurfaceBufferInfo& sourceImage,
         const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio, SurfaceBufferInfo& outputImage);
     virtual int DoCompositeSdrOnDualLayerHdr(uint32_t clientID, const SurfaceBufferInfo& baseImage,
         const SurfaceBufferInfo& baseGainmap, const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio,

@@ -68,11 +68,11 @@ int VideoProcessingAlgorithmWithoutData::DoDecomposeImage(uint32_t clientID,
 }
 
 int VideoProcessingAlgorithmWithoutData::DoCompositeSdrOnSingleLayerHdr(uint32_t clientID,
-    const SurfaceBufferInfo& baseImage, const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio,
+    const SurfaceBufferInfo& sourceImage, const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio,
     SurfaceBufferInfo& outputImage)
 {
     auto composite = &VideoProcessingAlgorithmWithoutData::OnCompositeSdrOnSingleLayerHdr;
-    return Execute(clientID, std::bind(composite, this, _1, baseImage, foregroundImage, hdrBrightnessRatio,
+    return Execute(clientID, std::bind(composite, this, _1, sourceImage, foregroundImage, hdrBrightnessRatio,
         std::ref(outputImage)), VPE_LOG_INFO);
 }
 
@@ -128,7 +128,7 @@ int VideoProcessingAlgorithmWithoutData::OnDecomposeImage([[maybe_unused]] const
 }
 
 int VideoProcessingAlgorithmWithoutData::OnCompositeSdrOnSingleLayerHdr(
-    [[maybe_unused]] const std::string& clientName, [[maybe_unused]] const SurfaceBufferInfo& baseImage,
+    [[maybe_unused]] const std::string& clientName, [[maybe_unused]] const SurfaceBufferInfo& sourceImage,
     [[maybe_unused]] const SurfaceBufferInfo& foregroundImage, [[maybe_unused]] double hdrBrightnessRatio,
     [[maybe_unused]] SurfaceBufferInfo& outputImage)
 {

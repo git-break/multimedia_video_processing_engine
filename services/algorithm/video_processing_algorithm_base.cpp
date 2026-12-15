@@ -128,16 +128,16 @@ int VideoProcessingAlgorithmBase::DecomposeImage(uint32_t clientID,
 }
 
 int VideoProcessingAlgorithmBase::CompositeSdrOnSingleLayerHdr(uint32_t clientID,
-    const SurfaceBufferInfo& baseImage, const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio,
+    const SurfaceBufferInfo& sourceImage, const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio,
     SurfaceBufferInfo& outputImage)
 {
-    CHECK_AND_RETURN_RET_LOG(IsValid(baseImage) && IsValid(foregroundImage) && IsValid(outputImage),
+    CHECK_AND_RETURN_RET_LOG(IsValid(sourceImage) && IsValid(foregroundImage) && IsValid(outputImage),
         VPE_ALGO_ERR_INVALID_PARAM,
-        "Invalid input: baseImage={%{public}s} foregroundImage={%{public}s} outputImage={%{public}s}!",
-        baseImage.str().c_str(), foregroundImage.str().c_str(), outputImage.str().c_str());
+        "Invalid input: sourceImage={%{public}s} foregroundImage={%{public}s} outputImage={%{public}s}!",
+        sourceImage.str().c_str(), foregroundImage.str().c_str(), outputImage.str().c_str());
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0, VPE_ALGO_ERR_INVALID_PARAM,
         "Invalid hdrBrightnessRatio: %{public}f", hdrBrightnessRatio);
-    return DoCompositeSdrOnSingleLayerHdr(clientID, baseImage, foregroundImage, hdrBrightnessRatio, outputImage);
+    return DoCompositeSdrOnSingleLayerHdr(clientID, sourceImage, foregroundImage, hdrBrightnessRatio, outputImage);
 }
 
 int VideoProcessingAlgorithmBase::CompositeSdrOnDualLayerHdr(uint32_t clientID,
@@ -216,7 +216,7 @@ int VideoProcessingAlgorithmBase::DoDecomposeImage([[maybe_unused]] uint32_t cli
 }
 
 int VideoProcessingAlgorithmBase::DoCompositeSdrOnSingleLayerHdr([[maybe_unused]] uint32_t clientID,
-    [[maybe_unused]] const SurfaceBufferInfo& baseImage,
+    [[maybe_unused]] const SurfaceBufferInfo& sourceImage,
     [[maybe_unused]] const SurfaceBufferInfo& foregroundImage,
     [[maybe_unused]] double hdrBrightnessRatio,
     [[maybe_unused]] SurfaceBufferInfo& outputImage)

@@ -42,7 +42,7 @@ public:
     virtual ImageProcessing_ErrorCode CompositeSdrOnDualLayerHdr(OH_PixelmapNative* baseImage,
         OH_PixelmapNative* baseGainmap, OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio,
         OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap) = 0;
-    virtual ImageProcessing_ErrorCode CompositeSdrOnSingleLayerHdr(OH_PixelmapNative* baseImage,
+    virtual ImageProcessing_ErrorCode CompositeSdrOnSingleLayerHdr(OH_PixelmapNative* sourceImage,
         OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio, OH_PixelmapNative* destinationImage) = 0;
 
 protected:

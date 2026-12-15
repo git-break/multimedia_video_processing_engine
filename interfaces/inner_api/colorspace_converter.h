@@ -126,14 +126,14 @@ public:
     /**
      * @brief 将 SDR 图像合成到单层 HDR 图像上。输出为新单层HDR图片。
      * @syscap
-     * @param baseImage 输入的单层HDR图片
+     * @param sourceImage 输入的单层HDR图片
      * @param foregroundImage 输入的 SDR 前景图像，如水印或字幕。
      * @param hdrBrightnessRatio HDR亮度调节系数，作用于前景图像，需大于等于1.0
      * @param outputImage 输出的单层HDR图片
      * @return 返回错误码VPEAlgoErrCode
      * @since 26.1.0
      */
-    virtual VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(const sptr<SurfaceBuffer> &baseImage,
+    virtual VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(const sptr<SurfaceBuffer> &sourceImage,
         const sptr<SurfaceBuffer> &foregroundImage, double hdrBrightnessRatio,
         const sptr<SurfaceBuffer> &outputImage) = 0;
 

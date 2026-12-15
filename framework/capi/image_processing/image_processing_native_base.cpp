@@ -133,15 +133,15 @@ ImageProcessing_ErrorCode ImageProcessingNativeBase::CompositeSdrOnDualLayerHdr(
         foregroundImage->GetInnerPixelmap(), hdrBrightnessRatio, destPixelmap, destGainmapPixelmap);
 }
 
-ImageProcessing_ErrorCode ImageProcessingNativeBase::CompositeSdrOnSingleLayerHdr(OH_PixelmapNative* baseImage,
+ImageProcessing_ErrorCode ImageProcessingNativeBase::CompositeSdrOnSingleLayerHdr(OH_PixelmapNative* sourceImage,
     OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio, OH_PixelmapNative* destinationImage)
 {
-    CHECK_AND_RETURN_RET_LOG(baseImage != nullptr && foregroundImage != nullptr && destinationImage != nullptr,
+    CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && foregroundImage != nullptr && destinationImage != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "parameter is null!");
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     auto destPixelmap = destinationImage->GetInnerPixelmap();
-    return CompositeSdrOnSingleLayerHdr(baseImage->GetInnerPixelmap(), foregroundImage->GetInnerPixelmap(),
+    return CompositeSdrOnSingleLayerHdr(sourceImage->GetInnerPixelmap(), foregroundImage->GetInnerPixelmap(),
         hdrBrightnessRatio, destPixelmap);
 }
 
@@ -220,7 +220,7 @@ ImageProcessing_ErrorCode ImageProcessingNativeBase::CompositeSdrOnDualLayerHdr(
 }
 
 ImageProcessing_ErrorCode ImageProcessingNativeBase::CompositeSdrOnSingleLayerHdr(
-    [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& baseImage,
+    [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
     [[maybe_unused]] const std::shared_ptr<OHOS::Media::PixelMap>& foregroundImage,
     [[maybe_unused]] double hdrBrightnessRatio,
     [[maybe_unused]] std::shared_ptr<OHOS::Media::PixelMap>& destinationImage)

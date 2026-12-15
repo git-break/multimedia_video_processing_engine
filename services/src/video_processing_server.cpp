@@ -167,22 +167,22 @@ ErrCode VideoProcessingServer::DecomposeImage(int32_t clientID, const SurfaceBuf
         std::bind(&VpeAlgo::DecomposeImage, _1, _2, inputImage, outputSdrImage, outputGainmap), VPE_LOG_INFO);
 }
 
-ErrCode VideoProcessingServer::CompositeSdrOnSingleLayerHdr(int32_t clientID, const HdrImage& baseImage,
+ErrCode VideoProcessingServer::CompositeSdrOnSingleLayerHdr(int32_t clientID, const HdrImage& sourceImage,
     const ForegroundImageInfo& foregroundImage, HdrImage& output)
 {
     CHECK_AND_RETURN_RET_LOG(CheckSdrOnHdrCompositionPermission() == VPE_ALGO_ERR_OK,
         VPE_ALGO_ERR_INVALID_OPERATION, "No permission!");
     constexpr auto type = HdrImage::Type::SINGLE;
-    CHECK_AND_RETURN_RET_LOG(baseImage.IsValid(type) && output.IsValid(type) && foregroundImage.sdr != nullptr &&
+    CHECK_AND_RETURN_RET_LOG(sourceImage.IsValid(type) && output.IsValid(type) && foregroundImage.sdr != nullptr &&
         foregroundImage.hdrBrightnessRatio >= 1.0, VPE_ALGO_ERR_INVALID_PARAM, "Invalid composition arguments");
-    SurfaceBufferInfo baseBuffer;
+    SurfaceBufferInfo sourceBuffer;
     SurfaceBufferInfo foregroundBuffer;
     SurfaceBufferInfo dest;
-    baseBuffer.surfacebuffer = baseImage.images[0];
+    sourceBuffer.surfacebuffer = sourceImage.images[0];
     foregroundBuffer.surfacebuffer = foregroundImage.sdr;
     dest.surfacebuffer = output.images[0];
     return Execute(clientID, [&](AlgoPtr& algorithm, uint32_t id) {
-        auto result = algorithm->CompositeSdrOnSingleLayerHdr(id, baseBuffer, foregroundBuffer,
+        auto result = algorithm->CompositeSdrOnSingleLayerHdr(id, sourceBuffer, foregroundBuffer,
             foregroundImage.hdrBrightnessRatio, dest);
         output.images[0] = dest.surfacebuffer;
         return result;

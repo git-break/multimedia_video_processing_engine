@@ -215,15 +215,15 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_Image
 }
 
 ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnSingleLayerHdr(OH_ImageProcessing* imageProcessor,
-    OH_PixelmapNative* baseImage, OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio,
+    OH_PixelmapNative* sourceImage, OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio,
     OH_PixelmapNative* destinationImage)
 {
     CHECK_AND_RETURN_RET_LOG(ImageProcessingUtils::IsSystemApp(), IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED,
         "SDR_ON_HDR_COMPOSITION is a system API, non-system app is not permitted!");
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
-    return CallImageProcessing(imageProcessor, [&baseImage, &foregroundImage, &hdrBrightnessRatio,
+    return CallImageProcessing(imageProcessor, [&sourceImage, &foregroundImage, &hdrBrightnessRatio,
         &destinationImage](std::shared_ptr<IImageProcessingNative>& obj) {
-        return obj->CompositeSdrOnSingleLayerHdr(baseImage, foregroundImage, hdrBrightnessRatio, destinationImage);
+        return obj->CompositeSdrOnSingleLayerHdr(sourceImage, foregroundImage, hdrBrightnessRatio, destinationImage);
     });
 }
