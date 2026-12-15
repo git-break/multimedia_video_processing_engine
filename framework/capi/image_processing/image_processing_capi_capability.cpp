@@ -219,11 +219,16 @@ bool ImageProcessingCapiCapability::CheckSdrOnHdrCompositionSupport(
     if (mLibHandle == nullptr || (sourceGainmapInfo == nullptr) != (destinationGainmapInfo == nullptr)) {
         return false;
     }
-    ColorSpaceInfo source {}, gain {}, foreground {}, destination {}, outGain {};
+    ColorSpaceInfo source {};
+    ColorSpaceInfo gain {};
+    ColorSpaceInfo foreground {};
+    ColorSpaceInfo destination {};
+    ColorSpaceInfo outGain {};
     bool dual = sourceGainmapInfo != nullptr;
     if (!ConvertOverlayInfo(sourceImageInfo, source) || !ConvertOverlayInfo(overlayInfo, foreground) ||
         !ConvertOverlayInfo(destinationImageInfo, destination) ||
-        (dual && (!ConvertOverlayInfo(sourceGainmapInfo, gain) || !ConvertOverlayInfo(destinationGainmapInfo, outGain)))) {
+        (dual && (!ConvertOverlayInfo(sourceGainmapInfo, gain) ||
+        !ConvertOverlayInfo(destinationGainmapInfo, outGain)))) {
         return false;
     }
     using Query = bool (*)(const ColorSpaceInfo*, const ColorSpaceInfo*, const ColorSpaceInfo*,
