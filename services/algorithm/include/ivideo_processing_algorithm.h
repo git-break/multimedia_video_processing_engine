@@ -20,6 +20,7 @@
 #include <string>
 #include <vector>
 
+#include "sdr_on_hdr_composition_info.h"
 #include "surface_buffer_info.h"
 
 namespace OHOS {
@@ -40,11 +41,8 @@ public:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy) = 0;
     virtual int DecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) = 0;
-    virtual int CompositeSdrOnSingleLayerHdr(uint32_t clientID, const SurfaceBufferInfo& sourceImage,
-        const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio, SurfaceBufferInfo& outputImage) = 0;
-    virtual int CompositeSdrOnDualLayerHdr(uint32_t clientID, const SurfaceBufferInfo& baseImage,
-        const SurfaceBufferInfo& baseGainmap, const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio,
-        SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) = 0;
+    virtual int CompositeSdrOnHdr(uint32_t clientID, const HdrImage& input,
+        const ForegroundImageInfo& foreground, HdrImage& output) = 0;
 
 protected:
     IVideoProcessingAlgorithm() = default;

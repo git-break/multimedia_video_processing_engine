@@ -127,34 +127,12 @@ int VideoProcessingAlgorithmBase::DecomposeImage(uint32_t clientID,
     return DoDecomposeImage(clientID, inputImage, outputSdrImage, outputGainmap);
 }
 
-int VideoProcessingAlgorithmBase::CompositeSdrOnSingleLayerHdr(uint32_t clientID,
-    const SurfaceBufferInfo& sourceImage, const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio,
-    SurfaceBufferInfo& outputImage)
+int VideoProcessingAlgorithmBase::CompositeSdrOnHdr(uint32_t clientID, const HdrImage& input,
+    const ForegroundImageInfo& foreground, HdrImage& output)
 {
-    CHECK_AND_RETURN_RET_LOG(IsValid(sourceImage) && IsValid(foregroundImage) && IsValid(outputImage),
-        VPE_ALGO_ERR_INVALID_PARAM,
-        "Invalid input: sourceImage={%{public}s} foregroundImage={%{public}s} outputImage={%{public}s}!",
-        sourceImage.str().c_str(), foregroundImage.str().c_str(), outputImage.str().c_str());
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0, VPE_ALGO_ERR_INVALID_PARAM,
-        "Invalid hdrBrightnessRatio: %{public}f", hdrBrightnessRatio);
-    return DoCompositeSdrOnSingleLayerHdr(clientID, sourceImage, foregroundImage, hdrBrightnessRatio, outputImage);
-}
-
-int VideoProcessingAlgorithmBase::CompositeSdrOnDualLayerHdr(uint32_t clientID,
-    const SurfaceBufferInfo& baseImage, const SurfaceBufferInfo& baseGainmap,
-    const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio, SurfaceBufferInfo& outputSdrImage,
-    SurfaceBufferInfo& outputGainmap)
-{
-    CHECK_AND_RETURN_RET_LOG(IsValid(baseImage) && IsValid(baseGainmap) && IsValid(foregroundImage) &&
-        IsValid(outputSdrImage) && IsValid(outputGainmap), VPE_ALGO_ERR_INVALID_PARAM,
-        "Invalid input: baseImage={%{public}s} baseGainmap={%{public}s} foregroundImage={%{public}s} "
-        "outputSdrImage={%{public}s} outputGainmap={%{public}s}!",
-        baseImage.str().c_str(), baseGainmap.str().c_str(), foregroundImage.str().c_str(),
-        outputSdrImage.str().c_str(), outputGainmap.str().c_str());
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0, VPE_ALGO_ERR_INVALID_PARAM,
-        "Invalid hdrBrightnessRatio: %{public}f", hdrBrightnessRatio);
-    return DoCompositeSdrOnDualLayerHdr(clientID, baseImage, baseGainmap, foregroundImage, hdrBrightnessRatio,
-        outputSdrImage, outputGainmap);
+    CHECK_AND_RETURN_RET_LOG(IsValidSdrOnHdrComposition(input, foreground, output),
+        VPE_ALGO_ERR_INVALID_PARAM, "Invalid composition arguments");
+    return DoCompositeSdrOnHdr(clientID, input, foreground, output);
 }
 
 int VideoProcessingAlgorithmBase::OnInitializeLocked()
@@ -215,22 +193,9 @@ int VideoProcessingAlgorithmBase::DoDecomposeImage([[maybe_unused]] uint32_t cli
     return VPE_ALGO_ERR_OK;
 }
 
-int VideoProcessingAlgorithmBase::DoCompositeSdrOnSingleLayerHdr([[maybe_unused]] uint32_t clientID,
-    [[maybe_unused]] const SurfaceBufferInfo& sourceImage,
-    [[maybe_unused]] const SurfaceBufferInfo& foregroundImage,
-    [[maybe_unused]] double hdrBrightnessRatio,
-    [[maybe_unused]] SurfaceBufferInfo& outputImage)
-{
-    return ReturnNotSupport(VPE_LOG_INFO);
-}
-
-int VideoProcessingAlgorithmBase::DoCompositeSdrOnDualLayerHdr([[maybe_unused]] uint32_t clientID,
-    [[maybe_unused]] const SurfaceBufferInfo& baseImage,
-    [[maybe_unused]] const SurfaceBufferInfo& baseGainmap,
-    [[maybe_unused]] const SurfaceBufferInfo& foregroundImage,
-    [[maybe_unused]] double hdrBrightnessRatio,
-    [[maybe_unused]] SurfaceBufferInfo& outputSdrImage,
-    [[maybe_unused]] SurfaceBufferInfo& outputGainmap)
+int VideoProcessingAlgorithmBase::DoCompositeSdrOnHdr(
+    [[maybe_unused]] uint32_t clientID, [[maybe_unused]] const HdrImage& input,
+    [[maybe_unused]] const ForegroundImageInfo& foreground, [[maybe_unused]] HdrImage& output)
 {
     return ReturnNotSupport(VPE_LOG_INFO);
 }

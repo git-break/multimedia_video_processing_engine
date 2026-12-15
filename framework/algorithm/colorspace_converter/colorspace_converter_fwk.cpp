@@ -185,38 +185,29 @@ VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnDualLayerHdr(const sptr<Sur
     const sptr<SurfaceBuffer> &baseGainmap, const sptr<SurfaceBuffer> &foregroundImage, double hdrBrightnessRatio,
     const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap)
 {
-    CHECK_AND_RETURN_RET_LOG(parameter_ != std::nullopt, VPE_ALGO_ERR_INVALID_VAL, "Parameter is not set");
-    CHECK_AND_RETURN_RET_LOG((baseImage != nullptr) && (baseGainmap != nullptr) && (foregroundImage != nullptr) &&
-        (outputSdrImage != nullptr) && (outputGainmap != nullptr),
-        VPE_ALGO_ERR_INVALID_VAL, "Input or output is nullptr");
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
-        VPE_ALGO_ERR_INVALID_VAL, "hdrBrightnessRatio must be greater than or equal to 1.0");
-
-    VPEAlgoErrCode ret = Init(baseImage, outputSdrImage, context);
-    CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, ret, "Init failed, ret: %{public}d", ret);
-
-    ret = impl_->SetParameter(*parameter_);
-    CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, VPE_ALGO_ERR_OPERATION_NOT_SUPPORTED,
-        "Set parameter failed, ret: %{public}d", ret);
-
-    VPE_SYNC_TRACE;
-    ret = impl_->CompositeSdrOnDualLayerHdr(baseImage, baseGainmap, foregroundImage, hdrBrightnessRatio,
-        outputSdrImage, outputGainmap);
-    CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, VPE_ALGO_ERR_UNKNOWN,
-        "Composite SDR on dual layer hdr failed, ret: %{public}d", ret);
-    return VPE_ALGO_ERR_OK;
+    HdrImage input(baseImage, baseGainmap);
+    ForegroundImageInfo foreground(foregroundImage, hdrBrightnessRatio);
+    HdrImage output(outputSdrImage, outputGainmap);
+    return CompositeSdrOnHdr(input, foreground, output);
 }
 
 VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnSingleLayerHdr(const sptr<SurfaceBuffer> &sourceImage,
     const sptr<SurfaceBuffer> &foregroundImage, double hdrBrightnessRatio, const sptr<SurfaceBuffer> &outputImage)
 {
-    CHECK_AND_RETURN_RET_LOG(parameter_ != std::nullopt, VPE_ALGO_ERR_INVALID_VAL, "Parameter is not set");
-    CHECK_AND_RETURN_RET_LOG((sourceImage != nullptr) && (foregroundImage != nullptr) && (outputImage != nullptr),
-        VPE_ALGO_ERR_INVALID_VAL, "Input or output is nullptr");
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
-        VPE_ALGO_ERR_INVALID_VAL, "hdrBrightnessRatio must be greater than or equal to 1.0");
+    HdrImage input(sourceImage);
+    ForegroundImageInfo foreground(foregroundImage, hdrBrightnessRatio);
+    HdrImage output(outputImage);
+    return CompositeSdrOnHdr(input, foreground, output);
+}
 
-    VPEAlgoErrCode ret = Init(sourceImage, outputImage, context);
+VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnHdr(const HdrImage& input,
+    const ForegroundImageInfo& foreground, HdrImage& output)
+{
+    CHECK_AND_RETURN_RET_LOG(parameter_ != std::nullopt, VPE_ALGO_ERR_INVALID_VAL, "Parameter is not set");
+    CHECK_AND_RETURN_RET_LOG(IsValidSdrOnHdrComposition(input, foreground, output),
+        VPE_ALGO_ERR_INVALID_VAL, "Invalid composition arguments");
+
+    VPEAlgoErrCode ret = Init(input.images.front(), output.images.front(), context);
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, ret, "Init failed, ret: %{public}d", ret);
 
     ret = impl_->SetParameter(*parameter_);
@@ -224,9 +215,9 @@ VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnSingleLayerHdr(const sptr<S
         "Set parameter failed, ret: %{public}d", ret);
 
     VPE_SYNC_TRACE;
-    ret = impl_->CompositeSdrOnSingleLayerHdr(sourceImage, foregroundImage, hdrBrightnessRatio, outputImage);
+    ret = impl_->CompositeSdrOnHdr(input, foreground, output);
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, VPE_ALGO_ERR_UNKNOWN,
-        "Composite SDR on single layer hdr failed, ret: %{public}d", ret);
+        "Composite SDR on HDR failed, ret: %{public}d", ret);
     return VPE_ALGO_ERR_OK;
 }
 

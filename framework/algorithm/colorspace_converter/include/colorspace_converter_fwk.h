@@ -63,6 +63,8 @@ public:
 
 private:
     VPEAlgoErrCode Init(const sptr<SurfaceBuffer> &input, const sptr<SurfaceBuffer> &output, VPEContext context);
+    VPEAlgoErrCode CompositeSdrOnHdr(const HdrImage& input, const ForegroundImageInfo& foreground,
+        HdrImage& output);
     void OpenGLInit();
     void OpenCLInit();
 

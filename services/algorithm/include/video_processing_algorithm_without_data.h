@@ -35,11 +35,8 @@ public:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy) final;
     int DoDecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
-    int DoCompositeSdrOnSingleLayerHdr(uint32_t clientID, const SurfaceBufferInfo& sourceImage,
-        const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio, SurfaceBufferInfo& outputImage) final;
-    int DoCompositeSdrOnDualLayerHdr(uint32_t clientID, const SurfaceBufferInfo& baseImage,
-        const SurfaceBufferInfo& baseGainmap, const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio,
-        SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
+    int DoCompositeSdrOnHdr(uint32_t clientID, const HdrImage& input,
+        const ForegroundImageInfo& foreground, HdrImage& output) final;
 
 protected:
     VideoProcessingAlgorithmWithoutData(const std::string& feature, uint32_t id)
@@ -62,13 +59,8 @@ protected:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy);
     virtual int OnDecomposeImage(const std::string& clientName, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap);
-    virtual int OnCompositeSdrOnSingleLayerHdr(const std::string& clientName,
-        const SurfaceBufferInfo& sourceImage, const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio,
-        SurfaceBufferInfo& outputImage);
-    virtual int OnCompositeSdrOnDualLayerHdr(const std::string& clientName,
-        const SurfaceBufferInfo& baseImage, const SurfaceBufferInfo& baseGainmap,
-        const SurfaceBufferInfo& foregroundImage, double hdrBrightnessRatio, SurfaceBufferInfo& outputSdrImage,
-        SurfaceBufferInfo& outputGainmap);
+    virtual int OnCompositeSdrOnHdr(const std::string& clientName, const HdrImage& input,
+        const ForegroundImageInfo& foreground, HdrImage& output);
     // Actual methods end
 
 private:

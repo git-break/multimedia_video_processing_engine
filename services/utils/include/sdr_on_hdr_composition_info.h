@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef VPE_SDR_ON_HDR_COMPOSITION_PARCEL_H
-#define VPE_SDR_ON_HDR_COMPOSITION_PARCEL_H
+#ifndef VPE_SDR_ON_HDR_COMPOSITION_INFO_H
+#define VPE_SDR_ON_HDR_COMPOSITION_INFO_H
 
 #include <cstdint>
 #include <vector>
@@ -27,6 +27,11 @@ struct HdrImage : public Parcelable {
     Type type {Type::SINGLE};
     // Single: HDR. Dual: SDR followed by gainmap.
     std::vector<sptr<SurfaceBuffer>> images;
+    HdrImage() = default;
+    explicit HdrImage(const sptr<SurfaceBuffer>& image) : images { image } {}
+    HdrImage(const sptr<SurfaceBuffer>& base, const sptr<SurfaceBuffer>& gainmap)
+        : type(Type::DUAL), images { base, gainmap } {}
+
     bool IsValid(Type expected) const;
 
     bool ReadFromParcel(Parcel &parcel);
@@ -38,9 +43,19 @@ struct ForegroundImageInfo : public Parcelable {
     sptr<SurfaceBuffer> sdr;
     double hdrBrightnessRatio {1.0};
 
+    ForegroundImageInfo() = default;
+    ForegroundImageInfo(const sptr<SurfaceBuffer>& image, double ratio) : sdr(image), hdrBrightnessRatio(ratio) {}
+
     bool ReadFromParcel(Parcel &parcel);
     bool Marshalling(Parcel &parcel) const override;
     static ForegroundImageInfo *Unmarshalling(Parcel &parcel);
 };
+
+inline bool IsValidSdrOnHdrComposition(const HdrImage& input, const ForegroundImageInfo& foreground,
+    const HdrImage& output)
+{
+    return input.IsValid(input.type) && output.IsValid(input.type) &&
+        foreground.sdr != nullptr && foreground.hdrBrightnessRatio >= 1.0;
+}
 } // namespace OHOS
-#endif // VPE_SDR_ON_HDR_COMPOSITION_PARCEL_H
+#endif // VPE_SDR_ON_HDR_COMPOSITION_INFO_H

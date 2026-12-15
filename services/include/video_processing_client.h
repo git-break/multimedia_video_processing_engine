@@ -30,7 +30,7 @@
 #include "system_ability_load_callback_stub.h"
 
 #include "algorithm_errors.h"
-#include "sdr_on_hdr_composition_parcel.h"
+#include "sdr_on_hdr_composition_info.h"
 #include "surface_buffer_info.h"
 #include "video_processing_service_manager_proxy.h"
 #include "vpe_log.h"
@@ -181,25 +181,15 @@ public:
 
     VPEAlgoErrCode CheckSdrOnHdrCompositionPermission();
     /**
-     * @brief Composite an SDR image onto a single-layer HDR image.
+     * @brief Composite an SDR image onto a single-layer or dual-layer HDR image.
      * @param clientID Client ID returned by {@link Create}.
-     * @param sourceImage Input HDR image.
-     * @param foregroundImage SDR image and brightness ratio.
-     * @param output Destination HDR image.
+     * @param input Input HDR image.
+     * @param foreground SDR image and brightness ratio.
+     * @param output Destination HDR image with the same layer type as the input.
      * @return VPE_ALGO_ERR_OK if composition succeeds, otherwise an algorithm error code.
      */
-    VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(uint32_t clientID, const HdrImage& sourceImage,
-        const ForegroundImageInfo& foregroundImage, HdrImage& output);
-    /**
-     * @brief Composite an SDR image onto a dual-layer HDR image.
-     * @param clientID Client ID returned by {@link Create}.
-     * @param baseImage Input HDR image.
-     * @param foregroundImage SDR image and brightness ratio.
-     * @param output Destination HDR image.
-     * @return VPE_ALGO_ERR_OK if composition succeeds, otherwise an algorithm error code.
-     */
-    VPEAlgoErrCode CompositeSdrOnDualLayerHdr(uint32_t clientID, const HdrImage& baseImage,
-        const ForegroundImageInfo& foregroundImage, HdrImage& output);
+    VPEAlgoErrCode CompositeSdrOnHdr(uint32_t clientID, const HdrImage& input,
+        const ForegroundImageInfo& foreground, HdrImage& output);
 
 private:
     // Inner callback class for SA loading

@@ -141,18 +141,11 @@ VPEAlgoErrCode VideoProcessingManager::CheckSdrOnHdrCompositionPermission()
     return Execute(std::bind(&VpeSa::CheckSdrOnHdrCompositionPermission, _1), VPE_LOG_INFO);
 }
 
-VPEAlgoErrCode VideoProcessingManager::CompositeSdrOnSingleLayerHdr(uint32_t clientID, const HdrImage& sourceImage,
-    const ForegroundImageInfo& foregroundImage, HdrImage& output)
+VPEAlgoErrCode VideoProcessingManager::CompositeSdrOnHdr(uint32_t clientID, const HdrImage& input,
+    const ForegroundImageInfo& foreground, HdrImage& output)
 {
-    return Execute(std::bind(&VpeSa::CompositeSdrOnSingleLayerHdr, _1, clientID, std::cref(sourceImage),
-        std::cref(foregroundImage), std::ref(output)), VPE_LOG_INFO);
-}
-
-VPEAlgoErrCode VideoProcessingManager::CompositeSdrOnDualLayerHdr(uint32_t clientID, const HdrImage& baseImage,
-    const ForegroundImageInfo& foregroundImage, HdrImage& output)
-{
-    return Execute(std::bind(&VpeSa::CompositeSdrOnDualLayerHdr, _1, clientID, std::cref(baseImage),
-        std::cref(foregroundImage), std::ref(output)), VPE_LOG_INFO);
+    return Execute(std::bind(&VpeSa::CompositeSdrOnHdr, _1, clientID, std::cref(input), std::cref(foreground),
+        std::ref(output)), VPE_LOG_INFO);
 }
 
 sptr<IVideoProcessingServiceManager> VideoProcessingManager::GetService()

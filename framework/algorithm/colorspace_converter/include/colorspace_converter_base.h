@@ -21,6 +21,7 @@
 #include "algorithm_errors.h"
 #include "nocopyable.h"
 #include "frame_info.h"
+#include "sdr_on_hdr_composition_info.h"
 #include "vpe_context.h"
 
 namespace OHOS {
@@ -39,12 +40,8 @@ public:
         const sptr<SurfaceBuffer> &inputGainmap, const sptr<SurfaceBuffer> &outputHdrImage, bool legacy) = 0;
     virtual VPEAlgoErrCode DecomposeImage(const sptr<SurfaceBuffer> &inputImage,
         const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) = 0;
-    virtual VPEAlgoErrCode CompositeSdrOnDualLayerHdr(const sptr<SurfaceBuffer> &baseImage,
-        const sptr<SurfaceBuffer> &baseGainmap, const sptr<SurfaceBuffer> &foregroundImage, double hdrBrightnessRatio,
-        const sptr<SurfaceBuffer> &outputSdrImage, const sptr<SurfaceBuffer> &outputGainmap) = 0;
-    virtual VPEAlgoErrCode CompositeSdrOnSingleLayerHdr(const sptr<SurfaceBuffer> &sourceImage,
-        const sptr<SurfaceBuffer> &foregroundImage, double hdrBrightnessRatio,
-        const sptr<SurfaceBuffer> &outputImage) = 0;
+    virtual VPEAlgoErrCode CompositeSdrOnHdr(const HdrImage& input, const ForegroundImageInfo& foreground,
+        HdrImage& output) = 0;
 };
 
 using ColorSpaceConverterCreator = std::function<std::shared_ptr<ColorSpaceConverterBase>()>;

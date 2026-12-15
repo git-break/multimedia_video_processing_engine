@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "sdr_on_hdr_composition_parcel.h"
+#include "sdr_on_hdr_composition_info.h"
 #include <memory>
 #include "message_parcel.h"
 
