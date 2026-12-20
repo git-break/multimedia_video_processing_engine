@@ -132,8 +132,8 @@ extern const int32_t IMAGE_PROCESSING_TYPE_DETAIL_ENHANCER;
  * Use {@link OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported} or
  * {@link OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported} to check support.
  *
- * @see OH_ImageProcessing_Create
  * @systemapi
+ * @see OH_ImageProcessing_Create
  * @since 26.1.0
  */
 extern const int32_t IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION;
@@ -230,7 +230,12 @@ typedef enum ImageProcessing_ErrorCode {
      *  2 - Invalid parameter - The parameter does not contain valid information,
      *      such as detail enhancer level is incorrect.
      */
-    IMAGE_PROCESSING_ERROR_INVALID_VALUE
+    IMAGE_PROCESSING_ERROR_INVALID_VALUE,
+    /**
+     * @error A non-system application calls a system API.
+     * @since 26.1.0
+     */
+    IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP = 202
 } ImageProcessing_ErrorCode;
 
 #ifdef __cplusplus

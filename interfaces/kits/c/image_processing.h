@@ -124,38 +124,54 @@ bool OH_ImageProcessing_IsDecompositionSupported(
 /**
  * @brief Checks whether the caller can composite an SDR image onto a single-layer HDR image.
  *
- * @param sourceImageInfo Input single-layer HDR image description.
- * @param foregroundImageInfo SDR image to composite onto the HDR image.
- * @param destinationImageInfo Output single-layer HDR image description.
- * @return true if the caller is a system application and the device supports this combination.
- * Returns false if any argument is null or the combination is unsupported for the caller.
  * @systemapi
+ * @param sourceImageInfo [in] Input single-layer HDR image description.
+ * @param foregroundImageInfo [in] SDR image to composite onto the HDR image.
+ * @param destinationImageInfo [in] Output single-layer HDR image description.
+ * @param isSupported [out] Set to true if the combination is supported and false otherwise.
+ * If the query fails, a non-null output is set to false.
+ * @return <ul>
+ *         <li>{@link IMAGE_PROCESSING_SUCCESS} if the query succeeds.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER}
+ *         if a pointer is null or an image description is invalid.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP} if a non-system application calls this system API.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_UNKNOWN} if the permission check or capability query fails.</li>
+ *         </ul>
  * @since 26.1.0
  */
-bool OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported(
+ImageProcessing_ErrorCode OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported(
     const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
     const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
-    const ImageProcessing_ColorSpaceInfo* destinationImageInfo);
+    const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
+    bool* isSupported);
 
 /**
  * @brief Checks whether the caller can composite an SDR image onto a dual-layer HDR image.
  *
- * @param sourceImageInfo Input SDR base image description.
- * @param sourceGainmapInfo Input gainmap description.
- * @param foregroundImageInfo SDR image to composite onto the HDR image.
- * @param destinationImageInfo Output SDR base image description.
- * @param destinationGainmapInfo Output gainmap description.
- * @return true if the caller is a system application and the device supports this combination.
- * Returns false if any argument is null or the combination is unsupported for the caller.
  * @systemapi
+ * @param sourceImageInfo [in] Input SDR base image description.
+ * @param sourceGainmapInfo [in] Input gainmap description.
+ * @param foregroundImageInfo [in] SDR image to composite onto the HDR image.
+ * @param destinationImageInfo [in] Output SDR base image description.
+ * @param destinationGainmapInfo [in] Output gainmap description.
+ * @param isSupported [out] Set to true if the combination is supported and false otherwise.
+ * If the query fails, a non-null output is set to false.
+ * @return <ul>
+ *         <li>{@link IMAGE_PROCESSING_SUCCESS} if the query succeeds.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER}
+ *         if a pointer is null or an image description is invalid.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP} if a non-system application calls this system API.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_UNKNOWN} if the permission check or capability query fails.</li>
+ *         </ul>
  * @since 26.1.0
  */
-bool OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported(
+ImageProcessing_ErrorCode OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported(
     const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
     const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
     const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
     const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
-    const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo);
+    const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo,
+    bool* isSupported);
 
 /**
  * @brief Query whether the image metadata generation is supported.
@@ -171,19 +187,24 @@ bool OH_ImageProcessing_IsMetadataGenerationSupported(
 /**
  * @brief Create an image processing instance.
  *
- * @param imageProcessor Output parameter. The *imageProcessor points to a new image processing object.
+ * @param imageProcessor [out] Output parameter. The *imageProcessor points to a new image processing object.
  * The *imageProcessor must be null before passed in.
- * @param type Use IMAGE_PROCESSING_TYPE_XXX to specify the processing type. The processing type of the instance can not
- * be changed. Only system applications can create an instance of type
+ * @param type [in] Processing type. The type cannot be changed after creation.
+ * Only system applications can create an instance of type
  * {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
- * @return {@link IMAGE_PROCESSING_SUCCESS} if creating an image processing successfully. \n
- * {@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the type is not supported. For example, if metadata
- * generation is not supported by vendor, it returns unsupported processing. \n
- * {@link IMAGE_PROCESSING_ERROR_CREATE_FAILED} if failed to create an image processing. \n
- * {@link IMAGE_PROCESSING_ERROR_INVALID_INSTANCE} if instance is null or <b>*</b>instance is <b>not</b> null. \n
- * {@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER} if type is invalid. \n
- * {@link IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED} if a non-system application requests
- * {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}. \n
+ * @return <ul>
+ *         <li>{@link IMAGE_PROCESSING_SUCCESS} if the instance is created.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the processing type is unsupported.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_CREATE_FAILED} if instance creation fails.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_INSTANCE}
+ *         if imageProcessor is null or *imageProcessor is not null.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER} if the processing type is invalid.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_NO_MEMORY} if memory allocation fails.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP}
+ *         if a non-system application requests SDR-on-HDR composition.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_UNKNOWN}
+ *         if the permission check fails or an unexpected error occurs.</li>
+ *         </ul>
  * @since 13
  */
 ImageProcessing_ErrorCode OH_ImageProcessing_Create(OH_ImageProcessing** imageProcessor, int32_t type);
@@ -353,26 +374,32 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
  * The resulting image retains the dual-layer HDR representation
  * consisting of an SDR image and a gainmap.
  *
- * @see OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported
- * @param imageProcessor An image processing instance pointer. The instance should be created with
- * type {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
- * @param sourceImage SDR base image of the input dual-layer HDR image.
- * @param sourceGainmap Gainmap of the input dual-layer HDR image.
- * @param foregroundImage SDR image to composite onto the HDR image.
- * @param hdrBrightnessRatio Brightness multiplier applied only to the foreground SDR image.
- * Must be greater than or equal to 1.0.
- * @param destinationImage Output SDR image pointer.
- * @param destinationGainmap Output gainmap pointer.
- * @return {@link IMAGE_PROCESSING_SUCCESS} if processing image is successful. \n
- * {@link IMAGE_PROCESSING_ERROR_INVALID_INSTANCE} if instance is null or not an image processing instance. \n
- * {@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER} if an image is null. \n
- * {@link IMAGE_PROCESSING_ERROR_INVALID_VALUE} if hdrBrightnessRatio is not greater than or equal to 1.0
- * or an image property is invalid. \n
- * {@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the processing is not supported. \n
- * {@link IMAGE_PROCESSING_ERROR_PROCESS_FAILED} if processing error occurs. \n
- * {@link IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED} if the caller is not a system application. \n
- * {@link IMAGE_PROCESSING_ERROR_NO_MEMORY} if memory allocation failed.
  * @systemapi
+ * @param imageProcessor [in] An image processing instance pointer. The instance should be created with
+ * type {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
+ * @param sourceImage [in] SDR base image of the input dual-layer HDR image.
+ * @param sourceGainmap [in] Gainmap of the input dual-layer HDR image.
+ * @param foregroundImage [in] SDR image to composite onto the HDR image.
+ * @param hdrBrightnessRatio [in] Brightness multiplier applied only to the foreground SDR image.
+ * Must be greater than or equal to 1.0.
+ * @param destinationImage [out] Output SDR image pointer.
+ * @param destinationGainmap [out] Output gainmap pointer.
+ * @return <ul>
+ *         <li>{@link IMAGE_PROCESSING_SUCCESS} if the operation succeeds.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_INSTANCE} if the instance is invalid.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER} if an image is null.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_VALUE}
+ *         if hdrBrightnessRatio is below 1.0 or NaN or an image property is invalid.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the operation is unsupported.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_PROCESS_FAILED} if image processing fails.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED}
+ *         if the current state does not allow the operation.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_NO_MEMORY} if memory allocation fails.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP} if a non-system application calls this system API.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_UNKNOWN}
+ *         if the permission check fails or an unexpected error occurs.</li>
+ *         </ul>
+ * @see OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported
  * @since 26.1.0
  */
 ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_ImageProcessing* imageProcessor,
@@ -385,24 +412,30 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_Image
  * The foreground SDR image can be a watermark or caption.
  * The resulting image retains the single-layer HDR representation.
  *
- * @see OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported
- * @param imageProcessor An image processing instance pointer. The instance should be created with
- * type {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
- * @param sourceImage Input single-layer HDR image.
- * @param foregroundImage SDR image to composite onto the HDR image.
- * @param hdrBrightnessRatio Brightness multiplier applied only to the foreground SDR image.
- * Must be greater than or equal to 1.0.
- * @param destinationImage Output HDR image pointer.
- * @return {@link IMAGE_PROCESSING_SUCCESS} if processing image is successful. \n
- * {@link IMAGE_PROCESSING_ERROR_INVALID_INSTANCE} if instance is null or not an image processing instance. \n
- * {@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER} if an image is null. \n
- * {@link IMAGE_PROCESSING_ERROR_INVALID_VALUE} if hdrBrightnessRatio is not greater than or equal to 1.0
- * or an image property is invalid. \n
- * {@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the processing is not supported. \n
- * {@link IMAGE_PROCESSING_ERROR_PROCESS_FAILED} if processing error occurs. \n
- * {@link IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED} if the caller is not a system application. \n
- * {@link IMAGE_PROCESSING_ERROR_NO_MEMORY} if memory allocation failed.
  * @systemapi
+ * @param imageProcessor [in] An image processing instance pointer. The instance should be created with
+ * type {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
+ * @param sourceImage [in] Input single-layer HDR image.
+ * @param foregroundImage [in] SDR image to composite onto the HDR image.
+ * @param hdrBrightnessRatio [in] Brightness multiplier applied only to the foreground SDR image.
+ * Must be greater than or equal to 1.0.
+ * @param destinationImage [out] Output HDR image pointer.
+ * @return <ul>
+ *         <li>{@link IMAGE_PROCESSING_SUCCESS} if the operation succeeds.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_INSTANCE} if the instance is invalid.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER} if an image is null.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_VALUE}
+ *         if hdrBrightnessRatio is below 1.0 or NaN or an image property is invalid.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the operation is unsupported.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_PROCESS_FAILED} if image processing fails.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED}
+ *         if the current state does not allow the operation.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_NO_MEMORY} if memory allocation fails.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP} if a non-system application calls this system API.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_UNKNOWN}
+ *         if the permission check fails or an unexpected error occurs.</li>
+ *         </ul>
+ * @see OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported
  * @since 26.1.0
  */
 ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnSingleLayerHdr(OH_ImageProcessing* imageProcessor,

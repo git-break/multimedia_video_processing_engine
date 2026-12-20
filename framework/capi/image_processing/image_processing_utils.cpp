@@ -60,6 +60,7 @@ const std::unordered_map<ImageProcessing_ErrorCode, std::string> CAPI_ERROR_STR_
     { IMAGE_PROCESSING_ERROR_CREATE_FAILED,             VPE_TO_STR(IMAGE_PROCESSING_ERROR_CREATE_FAILED) },
     { IMAGE_PROCESSING_ERROR_PROCESS_FAILED,            VPE_TO_STR(IMAGE_PROCESSING_ERROR_PROCESS_FAILED) },
     { IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING,    VPE_TO_STR(IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING) },
+    { IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP,           VPE_TO_STR(IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP) },
     { IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED,   VPE_TO_STR(IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED) },
     { IMAGE_PROCESSING_ERROR_NO_MEMORY,                 VPE_TO_STR(IMAGE_PROCESSING_ERROR_NO_MEMORY) },
     { IMAGE_PROCESSING_ERROR_INVALID_INSTANCE,          VPE_TO_STR(IMAGE_PROCESSING_ERROR_INVALID_INSTANCE) },
@@ -114,27 +115,29 @@ ImageProcessing_ErrorCode ImageProcessingUtils::SetSurfaceBufferToPixelMap(const
         IMAGE_PROCESSING_SUCCESS : IMAGE_PROCESSING_ERROR_PROCESS_FAILED;
 }
 
-bool ImageProcessingUtils::IsSystemApp()
+ImageProcessing_ErrorCode ImageProcessingUtils::CheckCompositionPermission()
 {
     static std::atomic<PermissionStatus> status { PermissionStatus::UNKNOWN };
     static std::mutex mutex;
     auto current = status.load();
     if (current != PermissionStatus::UNKNOWN) {
-        return current == PermissionStatus::GRANTED;
+        return current == PermissionStatus::GRANTED ? IMAGE_PROCESSING_SUCCESS :
+            IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP;
     }
 
     std::lock_guard<std::mutex> lock(mutex);
     current = status.load();
     if (current != PermissionStatus::UNKNOWN) {
-        return current == PermissionStatus::GRANTED;
+        return current == PermissionStatus::GRANTED ? IMAGE_PROCESSING_SUCCESS :
+            IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP;
     }
 
     bool isSystemApp = false;
     auto ret = VideoProcessingManager::GetInstance().CheckSdrOnHdrCompositionPermission(isSystemApp);
     if (ret != VPE_ALGO_ERR_OK) {
         VPE_LOGW("Failed to query composition permission, ret: %{public}d", ret);
-        return false;
+        return IMAGE_PROCESSING_ERROR_UNKNOWN;
     }
     status.store(isSystemApp ? PermissionStatus::GRANTED : PermissionStatus::DENIED);
-    return isSystemApp;
+    return isSystemApp ? IMAGE_PROCESSING_SUCCESS : IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP;
 }

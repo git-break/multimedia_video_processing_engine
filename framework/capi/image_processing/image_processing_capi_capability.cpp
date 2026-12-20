@@ -192,14 +192,14 @@ bool ImageProcessingCapiCapability::CheckDecompositionSupport(
 
 bool ImageProcessingCapiCapability::CheckSdrOnHdrCompositionSupport(
     const HdrColorSpaceInfo& input, const ColorSpaceInfo& foreground,
-    const HdrColorSpaceInfo& output)
+    const HdrColorSpaceInfo& output, bool& isSupported)
 {
     if (mLibHandle == nullptr) {
         return false;
     }
-    using Query = bool (*)(const HdrColorSpaceInfo&, const ColorSpaceInfo&, const HdrColorSpaceInfo&);
-    auto query = reinterpret_cast<Query>(dlsym(mLibHandle, "ImageProcessing_IsSdrOnHdrCompositionSupported"));
-    return query && query(input, foreground, output);
+    using Query = bool (*)(const HdrColorSpaceInfo&, const ColorSpaceInfo&, const HdrColorSpaceInfo&, bool&);
+    auto query = reinterpret_cast<Query>(dlsym(mLibHandle, "ImageProcessing_QuerySdrOnHdrCompositionSupport"));
+    return query && query(input, foreground, output, isSupported);
 }
 
 bool ImageProcessingCapiCapability::CheckMetadataGenerationSupport(

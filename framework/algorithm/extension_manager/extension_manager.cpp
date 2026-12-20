@@ -449,9 +449,9 @@ bool ImageProcessing_IsDecompositionSupported(const ColorSpaceInfo inputInfo, co
     return flag;
 }
 
-bool ImageProcessing_IsSdrOnHdrCompositionSupported(
+bool ImageProcessing_QuerySdrOnHdrCompositionSupport(
     const HdrColorSpaceInfo& input, const ColorSpaceInfo& foreground,
-    const HdrColorSpaceInfo& output)
+    const HdrColorSpaceInfo& output, bool& isSupported)
 {
     if (input.gainmap.has_value() != output.gainmap.has_value()) {
         return false;
@@ -460,13 +460,14 @@ bool ImageProcessing_IsSdrOnHdrCompositionSupported(
     if (g_algoHandle == nullptr) {
         return false;
     }
-    using Query = decltype(&ImageProcessing_IsSdrOnHdrCompositionSupported);
+    using Query = bool (*)(const HdrColorSpaceInfo&, const ColorSpaceInfo&, const HdrColorSpaceInfo&);
     auto query = reinterpret_cast<Query>(dlsym(g_algoHandle, "IsSdrOnHdrCompositionSupported"));
     if (query == nullptr) {
         VPE_LOGD("IsSdrOnHdrCompositionSupported symbol not found");
         return false;
     }
-    return query(input, foreground, output);
+    isSupported = query(input, foreground, output);
+    return true;
 }
 
 bool ImageProcessing_IsMetadataGenerationSupported(const ColorSpaceInfo inputInfo)

@@ -114,43 +114,54 @@ bool ConvertCompositionInfo(const ImageProcessing_ColorSpaceInfo* info, ColorSpa
     return true;
 }
 
-bool QuerySdrOnHdrComposition(const HdrColorSpaceInfo& input, const ColorSpaceInfo& foreground,
-    const HdrColorSpaceInfo& output)
+ImageProcessing_ErrorCode QuerySdrOnHdrComposition(const HdrColorSpaceInfo& input, const ColorSpaceInfo& foreground,
+    const HdrColorSpaceInfo& output, bool& isSupported)
 {
-    if (!ImageProcessingUtils::IsSystemApp()) {
-        return false;
+    auto permission = ImageProcessingUtils::CheckCompositionPermission();
+    if (permission != IMAGE_PROCESSING_SUCCESS) {
+        return permission;
     }
     auto& capability = ImageProcessingCapiCapability::Get();
     capability.LoadLibrary();
-    bool supported = capability.CheckSdrOnHdrCompositionSupport(input, foreground, output);
+    bool success = capability.CheckSdrOnHdrCompositionSupport(input, foreground, output, isSupported);
     capability.UnloadLibrary();
-    return supported;
+    return success ? IMAGE_PROCESSING_SUCCESS : IMAGE_PROCESSING_ERROR_UNKNOWN;
 }
 } // namespace
 
-bool OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported(
+ImageProcessing_ErrorCode OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported(
     const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
     const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
-    const ImageProcessing_ColorSpaceInfo* destinationImageInfo)
+    const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
+    bool* isSupported)
 {
+    if (isSupported == nullptr) {
+        return IMAGE_PROCESSING_ERROR_INVALID_PARAMETER;
+    }
+    *isSupported = false;
     HdrColorSpaceInfo input;
     HdrColorSpaceInfo output;
     ColorSpaceInfo foreground;
     if (!ConvertCompositionInfo(sourceImageInfo, input.image) ||
         !ConvertCompositionInfo(foregroundImageInfo, foreground) ||
         !ConvertCompositionInfo(destinationImageInfo, output.image)) {
-        return false;
+        return IMAGE_PROCESSING_ERROR_INVALID_PARAMETER;
     }
-    return QuerySdrOnHdrComposition(input, foreground, output);
+    return QuerySdrOnHdrComposition(input, foreground, output, *isSupported);
 }
 
-bool OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported(
+ImageProcessing_ErrorCode OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported(
     const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
     const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
     const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
     const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
-    const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo)
+    const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo,
+    bool* isSupported)
 {
+    if (isSupported == nullptr) {
+        return IMAGE_PROCESSING_ERROR_INVALID_PARAMETER;
+    }
+    *isSupported = false;
     HdrColorSpaceInfo input;
     HdrColorSpaceInfo output;
     ColorSpaceInfo foreground;
@@ -159,9 +170,9 @@ bool OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported(
         !ConvertCompositionInfo(destinationImageInfo, output.image) ||
         !ConvertCompositionInfo(sourceGainmapInfo, input.gainmap.emplace()) ||
         !ConvertCompositionInfo(destinationGainmapInfo, output.gainmap.emplace())) {
-        return false;
+        return IMAGE_PROCESSING_ERROR_INVALID_PARAMETER;
     }
-    return QuerySdrOnHdrComposition(input, foreground, output);
+    return QuerySdrOnHdrComposition(input, foreground, output, *isSupported);
 }
 
 bool OH_ImageProcessing_IsMetadataGenerationSupported(const ImageProcessing_ColorSpaceInfo* sourceImageInfo)
@@ -174,10 +185,11 @@ bool OH_ImageProcessing_IsMetadataGenerationSupported(const ImageProcessing_Colo
 
 ImageProcessing_ErrorCode OH_ImageProcessing_Create(OH_ImageProcessing** imageProcessor, int type)
 {
-    // System API restriction: IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION is restricted to system applications.
-    if (type == IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION && !ImageProcessingUtils::IsSystemApp()) {
-        VPE_LOGE("SDR_ON_HDR_COMPOSITION is a system API, non-system app is not permitted!");
-        return IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED;
+    if (type == IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION) {
+        auto permission = ImageProcessingUtils::CheckCompositionPermission();
+        if (permission != IMAGE_PROCESSING_SUCCESS) {
+            return permission;
+        }
     }
     return OH_ImageProcessing::Create(imageProcessor, type, ImageProcessingCapiCapability::Get().GetOpenGLContext(),
         ImageProcessingCapiCapability::Get().GetClContext());
@@ -254,8 +266,10 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_Image
 {
     CHECK_AND_RETURN_RET_LOG(imageProcessor != nullptr, IMAGE_PROCESSING_ERROR_INVALID_INSTANCE,
         "Image processor is null!");
-    CHECK_AND_RETURN_RET_LOG(ImageProcessingUtils::IsSystemApp(), IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED,
-        "SDR-on-HDR composition requires a system application!");
+    auto permission = ImageProcessingUtils::CheckCompositionPermission();
+    if (permission != IMAGE_PROCESSING_SUCCESS) {
+        return permission;
+    }
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
         IMAGE_PROCESSING_ERROR_INVALID_VALUE, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     return CallImageProcessing(imageProcessor, [&sourceImage, &sourceGainmap, &foregroundImage, &hdrBrightnessRatio,
@@ -271,8 +285,10 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnSingleLayerHdr(OH_Ima
 {
     CHECK_AND_RETURN_RET_LOG(imageProcessor != nullptr, IMAGE_PROCESSING_ERROR_INVALID_INSTANCE,
         "Image processor is null!");
-    CHECK_AND_RETURN_RET_LOG(ImageProcessingUtils::IsSystemApp(), IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED,
-        "SDR-on-HDR composition requires a system application!");
+    auto permission = ImageProcessingUtils::CheckCompositionPermission();
+    if (permission != IMAGE_PROCESSING_SUCCESS) {
+        return permission;
+    }
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
         IMAGE_PROCESSING_ERROR_INVALID_VALUE, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     return CallImageProcessing(imageProcessor, [&sourceImage, &foregroundImage, &hdrBrightnessRatio,
