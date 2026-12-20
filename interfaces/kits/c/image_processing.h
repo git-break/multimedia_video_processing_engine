@@ -129,7 +129,7 @@ bool OH_ImageProcessing_IsDecompositionSupported(
  * @param foregroundImageInfo [in] SDR image to composite onto the HDR image.
  * @param destinationImageInfo [in] Output single-layer HDR image description.
  * @param isSupported [out] Set to true if the combination is supported and false otherwise.
- * If the query fails, a non-null output is set to false.
+ *     If the query fails, a non-null output is set to false.
  * @return <ul>
  *         <li>{@link IMAGE_PROCESSING_SUCCESS} if the query succeeds.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER}
@@ -140,10 +140,10 @@ bool OH_ImageProcessing_IsDecompositionSupported(
  * @since 26.1.0
  */
 ImageProcessing_ErrorCode OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported(
-    const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
-    const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
-    const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
-    bool* isSupported);
+    const ImageProcessing_ColorSpaceInfo *sourceImageInfo,
+    const ImageProcessing_ColorSpaceInfo *foregroundImageInfo,
+    const ImageProcessing_ColorSpaceInfo *destinationImageInfo,
+    bool *isSupported);
 
 /**
  * @brief Checks whether the caller can composite an SDR image onto a dual-layer HDR image.
@@ -155,7 +155,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSup
  * @param destinationImageInfo [in] Output SDR base image description.
  * @param destinationGainmapInfo [in] Output gainmap description.
  * @param isSupported [out] Set to true if the combination is supported and false otherwise.
- * If the query fails, a non-null output is set to false.
+ *     If the query fails, a non-null output is set to false.
  * @return <ul>
  *         <li>{@link IMAGE_PROCESSING_SUCCESS} if the query succeeds.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER}
@@ -166,12 +166,12 @@ ImageProcessing_ErrorCode OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSup
  * @since 26.1.0
  */
 ImageProcessing_ErrorCode OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported(
-    const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
-    const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
-    const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
-    const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
-    const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo,
-    bool* isSupported);
+    const ImageProcessing_ColorSpaceInfo *sourceImageInfo,
+    const ImageProcessing_ColorSpaceInfo *sourceGainmapInfo,
+    const ImageProcessing_ColorSpaceInfo *foregroundImageInfo,
+    const ImageProcessing_ColorSpaceInfo *destinationImageInfo,
+    const ImageProcessing_ColorSpaceInfo *destinationGainmapInfo,
+    bool *isSupported);
 
 /**
  * @brief Query whether the image metadata generation is supported.
@@ -187,23 +187,19 @@ bool OH_ImageProcessing_IsMetadataGenerationSupported(
 /**
  * @brief Create an image processing instance.
  *
- * @param imageProcessor [out] Output parameter. The *imageProcessor points to a new image processing object.
- * The *imageProcessor must be null before passed in.
- * @param type [in] Processing type. The type cannot be changed after creation.
- * Only system applications can create an instance of type
- * {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
+ * @param imageProcessor Output parameter. The *imageProcessor points to a new image processing object.
+ *     The *imageProcessor must be null before passed in.
+ * @param type Processing type. The type cannot be changed after creation.
+ *     Only system applications can create an instance of type
+ *     {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
  * @return <ul>
  *         <li>{@link IMAGE_PROCESSING_SUCCESS} if the instance is created.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the processing type is unsupported.</li>
- *         <li>{@link IMAGE_PROCESSING_ERROR_CREATE_FAILED} if instance creation fails.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_CREATE_FAILED} if creation fails, including when system application
+ *         status cannot be verified or the caller is not a system application for SDR-on-HDR composition.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_INSTANCE}
  *         if imageProcessor is null or *imageProcessor is not null.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER} if the processing type is invalid.</li>
- *         <li>{@link IMAGE_PROCESSING_ERROR_NO_MEMORY} if memory allocation fails.</li>
- *         <li>{@link IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP}
- *         if a non-system application requests SDR-on-HDR composition.</li>
- *         <li>{@link IMAGE_PROCESSING_ERROR_UNKNOWN}
- *         if the permission check fails or an unexpected error occurs.</li>
  *         </ul>
  * @since 13
  */
@@ -376,12 +372,12 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
  *
  * @systemapi
  * @param imageProcessor [in] An image processing instance pointer. The instance should be created with
- * type {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
+ *     type {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
  * @param sourceImage [in] SDR base image of the input dual-layer HDR image.
  * @param sourceGainmap [in] Gainmap of the input dual-layer HDR image.
  * @param foregroundImage [in] SDR image to composite onto the HDR image.
  * @param hdrBrightnessRatio [in] Brightness multiplier applied only to the foreground SDR image.
- * Must be greater than or equal to 1.0.
+ *     Must be greater than or equal to 1.0.
  * @param destinationImage [out] Output SDR image pointer.
  * @param destinationGainmap [out] Output gainmap pointer.
  * @return <ul>
@@ -402,9 +398,9 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
  * @see OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported
  * @since 26.1.0
  */
-ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_ImageProcessing* imageProcessor,
-    OH_PixelmapNative* sourceImage, OH_PixelmapNative* sourceGainmap, OH_PixelmapNative* foregroundImage,
-    double hdrBrightnessRatio, OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap);
+ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_ImageProcessing *imageProcessor,
+    OH_PixelmapNative *sourceImage, OH_PixelmapNative *sourceGainmap, OH_PixelmapNative *foregroundImage,
+    double hdrBrightnessRatio, OH_PixelmapNative *destinationImage, OH_PixelmapNative *destinationGainmap);
  
 /**
  * @brief Composites an SDR image onto a single-layer HDR image.
@@ -414,11 +410,11 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_Image
  *
  * @systemapi
  * @param imageProcessor [in] An image processing instance pointer. The instance should be created with
- * type {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
+ *     type {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
  * @param sourceImage [in] Input single-layer HDR image.
  * @param foregroundImage [in] SDR image to composite onto the HDR image.
  * @param hdrBrightnessRatio [in] Brightness multiplier applied only to the foreground SDR image.
- * Must be greater than or equal to 1.0.
+ *     Must be greater than or equal to 1.0.
  * @param destinationImage [out] Output HDR image pointer.
  * @return <ul>
  *         <li>{@link IMAGE_PROCESSING_SUCCESS} if the operation succeeds.</li>
@@ -438,9 +434,9 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_Image
  * @see OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported
  * @since 26.1.0
  */
-ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnSingleLayerHdr(OH_ImageProcessing* imageProcessor,
-    OH_PixelmapNative* sourceImage, OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio,
-    OH_PixelmapNative* destinationImage);
+ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnSingleLayerHdr(OH_ImageProcessing *imageProcessor,
+    OH_PixelmapNative *sourceImage, OH_PixelmapNative *foregroundImage, double hdrBrightnessRatio,
+    OH_PixelmapNative *destinationImage);
 #ifdef __cplusplus
 }
 #endif

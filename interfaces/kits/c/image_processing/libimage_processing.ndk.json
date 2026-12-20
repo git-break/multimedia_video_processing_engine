@@ -61,18 +61,22 @@
     },
     {
         "first_introduced": "26.1.0",
+        "api_type": "system",
         "name": "OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported"
     },
     {
         "first_introduced": "26.1.0",
+        "api_type": "system",
         "name": "OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported"
     },
     {
         "first_introduced": "26.1.0",
+        "api_type": "system",
         "name": "OH_ImageProcessing_CompositeSdrOnDualLayerHdr"
     },
     {
         "first_introduced": "26.1.0",
+        "api_type": "system",
         "name": "OH_ImageProcessing_CompositeSdrOnSingleLayerHdr"
     },
     {
@@ -107,6 +111,7 @@
     },
     {
         "first_introduced": "26.1.0",
+        "api_type": "system",
         "name": "IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION",
         "type": "variable"
     }

@@ -232,7 +232,7 @@ typedef enum ImageProcessing_ErrorCode {
      */
     IMAGE_PROCESSING_ERROR_INVALID_VALUE,
     /**
-     * @error A non-system application calls a system API.
+     * @brief A non-system application calls a system API.
      * @since 26.1.0
      */
     IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP = 202

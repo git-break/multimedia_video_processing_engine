@@ -188,7 +188,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_Create(OH_ImageProcessing** imagePr
     if (type == IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION) {
         auto permission = ImageProcessingUtils::CheckCompositionPermission();
         if (permission != IMAGE_PROCESSING_SUCCESS) {
-            return permission;
+            return IMAGE_PROCESSING_ERROR_CREATE_FAILED;
         }
     }
     return OH_ImageProcessing::Create(imageProcessor, type, ImageProcessingCapiCapability::Get().GetOpenGLContext(),
