@@ -122,11 +122,8 @@ public:
         const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
         const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo);
     bool CheckSdrOnHdrCompositionSupport(
-        const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
-        const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
-        const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
-        const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
-        const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo);
+        const HdrColorSpaceInfo& input, const ColorSpaceInfo& foreground,
+        const HdrColorSpaceInfo& output);
     bool CheckMetadataGenerationSupport(const ImageProcessing_ColorSpaceInfo* sourceImageInfo);
     
 private:

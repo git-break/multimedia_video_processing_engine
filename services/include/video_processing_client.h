@@ -179,7 +179,7 @@ public:
     VPEAlgoErrCode DecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap);
 
-    VPEAlgoErrCode CheckSdrOnHdrCompositionPermission();
+    VPEAlgoErrCode CheckSdrOnHdrCompositionPermission(bool& isSystemApp);
     /**
      * @brief Composite an SDR image onto a single-layer or dual-layer HDR image.
      * @param clientID Client ID returned by {@link Create}.

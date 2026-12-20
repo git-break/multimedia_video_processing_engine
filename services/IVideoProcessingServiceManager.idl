@@ -32,5 +32,5 @@ interface OHOS.IVideoProcessingServiceManager {
         [inout] SurfaceBufferInfo outputGainmap);
     void CompositeSdrOnHdr([in] int clientID, [in] HdrImage input, [in] ForegroundImageInfo foreground,
         [inout] HdrImage output);
-    void CheckSdrOnHdrCompositionPermission();
+    void CheckSdrOnHdrCompositionPermission([out] boolean isSystemApp);
 }

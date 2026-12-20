@@ -170,10 +170,14 @@ ErrCode VideoProcessingServer::DecomposeImage(int32_t clientID, const SurfaceBuf
 ErrCode VideoProcessingServer::CompositeSdrOnHdr(int32_t clientID, const HdrImage& input,
     const ForegroundImageInfo& foreground, HdrImage& output)
 {
-    CHECK_AND_RETURN_RET_LOG(CheckSdrOnHdrCompositionPermission() == VPE_ALGO_ERR_OK,
+    bool isSystemApp = false;
+    auto ret = CheckSdrOnHdrCompositionPermission(isSystemApp);
+    CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK && isSystemApp,
         VPE_ALGO_ERR_INVALID_OPERATION, "No permission!");
-    CHECK_AND_RETURN_RET_LOG(IsValidSdrOnHdrComposition(input, foreground, output),
-        VPE_ALGO_ERR_INVALID_PARAM, "Invalid composition arguments");
+    CHECK_AND_RETURN_RET_LOG(AreCompositionImagesValid(input, foreground, output),
+        VPE_ALGO_ERR_INVALID_PARAM, "Invalid composition images");
+    CHECK_AND_RETURN_RET_LOG(foreground.hdrBrightnessRatio >= 1.0,
+        VPE_ALGO_ERR_INVALID_VAL, "Invalid HDR brightness ratio");
     return Execute(clientID, [&](AlgoPtr& algorithm, uint32_t id) {
         return algorithm->CompositeSdrOnHdr(id, input, foreground, output);
     }, VPE_LOG_INFO);

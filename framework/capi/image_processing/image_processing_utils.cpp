@@ -15,6 +15,8 @@
 
 #include "image_processing_utils.h"
 
+#include <atomic>
+#include <mutex>
 #include <unordered_map>
 
 #include "video_processing_client.h"
@@ -28,6 +30,12 @@ using namespace OHOS;
 using namespace OHOS::Media::VideoProcessingEngine;
 
 namespace {
+enum class PermissionStatus {
+    UNKNOWN,
+    GRANTED,
+    DENIED,
+};
+
 const std::unordered_map<VPEAlgoErrCode, ImageProcessing_ErrorCode> ERROR_MAP = {
     { VPE_ALGO_ERR_OK,                          IMAGE_PROCESSING_SUCCESS },
     { VPE_ALGO_ERR_NO_MEMORY,                   IMAGE_PROCESSING_ERROR_NO_MEMORY },
@@ -108,5 +116,25 @@ ImageProcessing_ErrorCode ImageProcessingUtils::SetSurfaceBufferToPixelMap(const
 
 bool ImageProcessingUtils::IsSystemApp()
 {
-    return VideoProcessingManager::GetInstance().CheckSdrOnHdrCompositionPermission() == VPE_ALGO_ERR_OK;
+    static std::atomic<PermissionStatus> status { PermissionStatus::UNKNOWN };
+    static std::mutex mutex;
+    auto current = status.load();
+    if (current != PermissionStatus::UNKNOWN) {
+        return current == PermissionStatus::GRANTED;
+    }
+
+    std::lock_guard<std::mutex> lock(mutex);
+    current = status.load();
+    if (current != PermissionStatus::UNKNOWN) {
+        return current == PermissionStatus::GRANTED;
+    }
+
+    bool isSystemApp = false;
+    auto ret = VideoProcessingManager::GetInstance().CheckSdrOnHdrCompositionPermission(isSystemApp);
+    if (ret != VPE_ALGO_ERR_OK) {
+        VPE_LOGW("Failed to query composition permission, ret: %{public}d", ret);
+        return false;
+    }
+    status.store(isSystemApp ? PermissionStatus::GRANTED : PermissionStatus::DENIED);
+    return isSystemApp;
 }

@@ -19,9 +19,10 @@
 #include "ipc_skeleton.h"
 
 namespace OHOS::Media::VideoProcessingEngine {
-ErrCode VideoProcessingServer::CheckSdrOnHdrCompositionPermission()
+ErrCode VideoProcessingServer::CheckSdrOnHdrCompositionPermission(bool& isSystemApp)
 {
-    return OHOS::Security::AccessToken::AccessTokenKit::IsSystemAppByFullTokenID(
-        OHOS::IPCSkeleton::GetCallingFullTokenID()) ? VPE_ALGO_ERR_OK : VPE_ALGO_ERR_INVALID_OPERATION;
+    isSystemApp = OHOS::Security::AccessToken::AccessTokenKit::IsSystemAppByFullTokenID(
+        OHOS::IPCSkeleton::GetCallingFullTokenID());
+    return VPE_ALGO_ERR_OK;
 }
 } // namespace OHOS::Media::VideoProcessingEngine

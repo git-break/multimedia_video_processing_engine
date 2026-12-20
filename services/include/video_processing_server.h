@@ -62,7 +62,7 @@ public:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy) final;
     ErrCode DecomposeImage(int32_t clientID, const SurfaceBufferInfo& inputImage, SurfaceBufferInfo& outputSdrImage,
         SurfaceBufferInfo& outputGainmap) final;
-    ErrCode CheckSdrOnHdrCompositionPermission() final;
+    ErrCode CheckSdrOnHdrCompositionPermission(bool& isSystemApp) final;
     ErrCode CompositeSdrOnHdr(int32_t clientID, const HdrImage& input,
         const ForegroundImageInfo& foreground, HdrImage& output) final;
 

@@ -450,20 +450,23 @@ bool ImageProcessing_IsDecompositionSupported(const ColorSpaceInfo inputInfo, co
 }
 
 bool ImageProcessing_IsSdrOnHdrCompositionSupported(
-    const ColorSpaceInfo* sourceImage, const ColorSpaceInfo* sourceGainmap, const ColorSpaceInfo* foregroundImage,
-    const ColorSpaceInfo* destination, const ColorSpaceInfo* outGain)
+    const HdrColorSpaceInfo& input, const ColorSpaceInfo& foreground,
+    const HdrColorSpaceInfo& output)
 {
-    if (!sourceImage || !foregroundImage || !destination || (sourceGainmap == nullptr) != (outGain == nullptr)) {
+    if (input.gainmap.has_value() != output.gainmap.has_value()) {
         return false;
     }
     DynamicLibraryLease lease;
     if (g_algoHandle == nullptr) {
         return false;
     }
-    // Optional vendor entry point. Both gainmaps are null for single-layer HDR.
     using Query = decltype(&ImageProcessing_IsSdrOnHdrCompositionSupported);
-    auto query = reinterpret_cast<Query>(dlsym(g_algoHandle, "VpeIsSdrOnHdrCompositionSupported"));
-    return query && query(sourceImage, sourceGainmap, foregroundImage, destination, outGain);
+    auto query = reinterpret_cast<Query>(dlsym(g_algoHandle, "IsSdrOnHdrCompositionSupported"));
+    if (query == nullptr) {
+        VPE_LOGD("IsSdrOnHdrCompositionSupported symbol not found");
+        return false;
+    }
+    return query(input, foreground, output);
 }
 
 bool ImageProcessing_IsMetadataGenerationSupported(const ColorSpaceInfo inputInfo)

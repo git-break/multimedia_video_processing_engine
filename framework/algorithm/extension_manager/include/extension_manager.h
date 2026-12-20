@@ -182,8 +182,8 @@ private:
     extern "C" bool ImageProcessing_IsDecompositionSupported(const ColorSpaceInfo inputInfo,
         const ColorSpaceInfo outputInfo);
     extern "C" bool ImageProcessing_IsSdrOnHdrCompositionSupported(
-        const ColorSpaceInfo* sourceImage, const ColorSpaceInfo* sourceGainmap, const ColorSpaceInfo* foregroundImage,
-        const ColorSpaceInfo* destination, const ColorSpaceInfo* outGain);
+        const HdrColorSpaceInfo& input, const ColorSpaceInfo& foreground,
+        const HdrColorSpaceInfo& output);
     extern "C" bool ImageProcessing_IsMetadataGenerationSupported(const ColorSpaceInfo inputInfo);
 } // namespace Extension
 } // namespace VideoProcessingEngine

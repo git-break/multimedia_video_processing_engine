@@ -51,11 +51,11 @@ struct ForegroundImageInfo : public Parcelable {
     static ForegroundImageInfo *Unmarshalling(Parcel &parcel);
 };
 
-inline bool IsValidSdrOnHdrComposition(const HdrImage& input, const ForegroundImageInfo& foreground,
+inline bool AreCompositionImagesValid(const HdrImage& input, const ForegroundImageInfo& foreground,
     const HdrImage& output)
 {
     return input.IsValid(input.type) && output.IsValid(input.type) &&
-        foreground.sdr != nullptr && foreground.hdrBrightnessRatio >= 1.0;
+        foreground.sdr != nullptr;
 }
 } // namespace OHOS
 #endif // VPE_SDR_ON_HDR_COMPOSITION_INFO_H

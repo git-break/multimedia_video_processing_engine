@@ -42,12 +42,12 @@ T *ReadInfo(Parcel &parcel)
 
 bool ForegroundImageInfo::Marshalling(Parcel &parcel) const
 {
-    return hdrBrightnessRatio >= 1.0 && parcel.WriteDouble(hdrBrightnessRatio) && WriteBuffer(parcel, sdr);
+    return parcel.WriteDouble(hdrBrightnessRatio) && WriteBuffer(parcel, sdr);
 }
 
 bool ForegroundImageInfo::ReadFromParcel(Parcel &parcel)
 {
-    return parcel.ReadDouble(hdrBrightnessRatio) && hdrBrightnessRatio >= 1.0 && ReadBuffer(parcel, sdr);
+    return parcel.ReadDouble(hdrBrightnessRatio) && ReadBuffer(parcel, sdr);
 }
 
 ForegroundImageInfo *ForegroundImageInfo::Unmarshalling(Parcel &parcel)

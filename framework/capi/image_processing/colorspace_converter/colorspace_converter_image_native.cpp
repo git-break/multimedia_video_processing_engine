@@ -85,13 +85,13 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::ConvertColorSpace(
     const std::shared_ptr<OHOS::Media::PixelMap>& sourceImage,
     std::shared_ptr<OHOS::Media::PixelMap>& destinationImage)
 {
+    CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
+        IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
+        "ConvertColorSpace image is not initialized!");
     ColorSpaceConverterParameter parameter;
     parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
     auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "cSetParameter failed!");
-    CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
-        IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
-        "ConvertColorSpace image is not initialized!");
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && destinationImage != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
     sptr<SurfaceBuffer> sourceImageSurfaceBuffer = nullptr;
@@ -111,13 +111,13 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::Compose(
     const std::shared_ptr<OHOS::Media::PixelMap>& sourceGainmap,
     std::shared_ptr<OHOS::Media::PixelMap>& destinationImage)
 {
+    CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
+        IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
+        "Compose image is not initialized!");
     ColorSpaceConverterParameter parameter;
     parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
     auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "cSetParameter failed!");
-    CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
-        IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
-        "Compose image is not initialized!");
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && destinationImage != nullptr && sourceGainmap != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
     sptr<SurfaceBuffer> sourceImageSurfaceBuffer = nullptr;
@@ -141,13 +141,13 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::Decompose(
     std::shared_ptr<OHOS::Media::PixelMap>& destinationImage,
     std::shared_ptr<OHOS::Media::PixelMap>& destinationGainmap)
 {
+    CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
+        IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
+        "Decompose image is not initialized!");
     ColorSpaceConverterParameter parameter;
     parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
     auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "cSetParameter failed!");
-    CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
-        IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
-        "Decompose image is not initialized!");
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && destinationImage != nullptr && destinationGainmap != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
     sptr<SurfaceBuffer> sourceImageSurfaceBuffer = nullptr;
@@ -197,7 +197,7 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::CompositeSdrOnDualLaye
         destinationImage != nullptr && destinationGainmap != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
-        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
+        IMAGE_PROCESSING_ERROR_INVALID_VALUE, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     sptr<SurfaceBuffer> sourceImageSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> sourceGainmapSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> foregroundSurfaceBuffer = nullptr;
@@ -235,7 +235,7 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::CompositeSdrOnSingleLa
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && foregroundImage != nullptr && destinationImage != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
     CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
-        IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "hdrBrightnessRatio must be greater than or equal to 1.0!");
+        IMAGE_PROCESSING_ERROR_INVALID_VALUE, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     sptr<SurfaceBuffer> sourceImageSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> foregroundSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> destinationImageSurfaceBuffer = nullptr;

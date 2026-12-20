@@ -61,7 +61,11 @@
     },
     {
         "first_introduced": "26.1.0",
-        "name": "OH_ImageProcessing_IsSdrOnHdrCompositionSupported"
+        "name": "OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported"
+    },
+    {
+        "first_introduced": "26.1.0",
+        "name": "OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported"
     },
     {
         "first_introduced": "26.1.0",

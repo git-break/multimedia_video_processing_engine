@@ -30,6 +30,7 @@ namespace {
 std::mutex g_proxyLock;
 constexpr int ERROR_DEAD_REPLY = 29189;
 constexpr int DEAD_RETRY_COUNT = 5;
+constexpr int PERMISSION_RETRY_COUNT = 2;
 }
 
 VideoProcessingManager& VideoProcessingManager::GetInstance()
@@ -136,9 +137,24 @@ VPEAlgoErrCode VideoProcessingManager::DecomposeImage(uint32_t clientID, const S
         VPE_LOG_INFO);
 }
 
-VPEAlgoErrCode VideoProcessingManager::CheckSdrOnHdrCompositionPermission()
+VPEAlgoErrCode VideoProcessingManager::CheckSdrOnHdrCompositionPermission(bool& isSystemApp)
 {
-    return Execute(std::bind(&VpeSa::CheckSdrOnHdrCompositionPermission, _1), VPE_LOG_INFO);
+    isSystemApp = false;
+    VPEAlgoErrCode ret = VPE_ALGO_ERR_UNKNOWN;
+    for (int attempt = 0; attempt <= PERMISSION_RETRY_COUNT; ++attempt) {
+        bool result = false;
+        ret = Execute(std::bind(&VpeSa::CheckSdrOnHdrCompositionPermission, _1, std::ref(result)), VPE_LOG_INFO);
+        if (ret == VPE_ALGO_ERR_OK) {
+            isSystemApp = result;
+            return ret;
+        }
+        // Execute already handles dead replies.
+        if (ret != VPE_ALGO_ERR_INVALID_STATE && ret != VPE_ALGO_ERR_UNKNOWN) {
+            return ret;
+        }
+        VPE_LOGW("Permission query failed, ret: %{public}d, attempt: %{public}d", ret, attempt + 1);
+    }
+    return ret;
 }
 
 VPEAlgoErrCode VideoProcessingManager::CompositeSdrOnHdr(uint32_t clientID, const HdrImage& input,

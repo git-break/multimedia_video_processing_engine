@@ -130,8 +130,10 @@ int VideoProcessingAlgorithmBase::DecomposeImage(uint32_t clientID,
 int VideoProcessingAlgorithmBase::CompositeSdrOnHdr(uint32_t clientID, const HdrImage& input,
     const ForegroundImageInfo& foreground, HdrImage& output)
 {
-    CHECK_AND_RETURN_RET_LOG(IsValidSdrOnHdrComposition(input, foreground, output),
-        VPE_ALGO_ERR_INVALID_PARAM, "Invalid composition arguments");
+    CHECK_AND_RETURN_RET_LOG(AreCompositionImagesValid(input, foreground, output),
+        VPE_ALGO_ERR_INVALID_PARAM, "Invalid composition images");
+    CHECK_AND_RETURN_RET_LOG(foreground.hdrBrightnessRatio >= 1.0,
+        VPE_ALGO_ERR_INVALID_VAL, "Invalid HDR brightness ratio");
     return DoCompositeSdrOnHdr(clientID, input, foreground, output);
 }
 

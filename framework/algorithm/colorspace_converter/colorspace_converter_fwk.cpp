@@ -205,8 +205,10 @@ VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnHdr(const HdrImage& input,
     const ForegroundImageInfo& foreground, HdrImage& output)
 {
     CHECK_AND_RETURN_RET_LOG(parameter_ != std::nullopt, VPE_ALGO_ERR_INVALID_VAL, "Parameter is not set");
-    CHECK_AND_RETURN_RET_LOG(IsValidSdrOnHdrComposition(input, foreground, output),
-        VPE_ALGO_ERR_INVALID_VAL, "Invalid composition arguments");
+    CHECK_AND_RETURN_RET_LOG(AreCompositionImagesValid(input, foreground, output),
+        VPE_ALGO_ERR_INVALID_PARAM, "Invalid composition images");
+    CHECK_AND_RETURN_RET_LOG(foreground.hdrBrightnessRatio >= 1.0,
+        VPE_ALGO_ERR_INVALID_VAL, "Invalid HDR brightness ratio");
 
     VPEAlgoErrCode ret = Init(input.images.front(), output.images.front(), context);
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, ret, "Init failed, ret: %{public}d", ret);
@@ -217,6 +219,9 @@ VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnHdr(const HdrImage& input,
 
     VPE_SYNC_TRACE;
     ret = impl_->CompositeSdrOnHdr(input, foreground, output);
+    if (ret == VPE_ALGO_ERR_INVALID_PARAM || ret == VPE_ALGO_ERR_INVALID_VAL) {
+        return ret;
+    }
     CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, VPE_ALGO_ERR_UNKNOWN,
         "Composite SDR on HDR failed, ret: %{public}d", ret);
     return VPE_ALGO_ERR_OK;
