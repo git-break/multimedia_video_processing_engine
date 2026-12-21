@@ -196,6 +196,11 @@ typedef enum ImageDetailEnhancer_QualityLevel {
 typedef enum ImageProcessing_ErrorCode {
     /** @error Operation is successful. */
     IMAGE_PROCESSING_SUCCESS,
+    /**
+     * @brief A non-system application calls a system API.
+     * @since 26.1.0
+     */
+    IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP = 202,
     /** @error Input parameter is invalid. This error is returned for all of the following error conditions:
      *  1 - Invalid input or output image buffer - The image buffer is null.
      *  2 - Invalid parameter - The parameter is null.
@@ -230,12 +235,7 @@ typedef enum ImageProcessing_ErrorCode {
      *  2 - Invalid parameter - The parameter does not contain valid information,
      *      such as detail enhancer level is incorrect.
      */
-    IMAGE_PROCESSING_ERROR_INVALID_VALUE,
-    /**
-     * @brief A non-system application calls a system API.
-     * @since 26.1.0
-     */
-    IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP = 202
+    IMAGE_PROCESSING_ERROR_INVALID_VALUE
 } ImageProcessing_ErrorCode;
 
 #ifdef __cplusplus

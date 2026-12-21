@@ -188,19 +188,15 @@ bool OH_ImageProcessing_IsMetadataGenerationSupported(
  * @brief Create an image processing instance.
  *
  * @param imageProcessor Output parameter. The *imageProcessor points to a new image processing object.
- *     The *imageProcessor must be null before passed in.
- * @param type Processing type. The type cannot be changed after creation.
- *     Only system applications can create an instance of type
- *     {@link IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION}.
- * @return <ul>
- *         <li>{@link IMAGE_PROCESSING_SUCCESS} if the instance is created.</li>
- *         <li>{@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the processing type is unsupported.</li>
- *         <li>{@link IMAGE_PROCESSING_ERROR_CREATE_FAILED} if creation fails, including when system application
- *         status cannot be verified or the caller is not a system application for SDR-on-HDR composition.</li>
- *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_INSTANCE}
- *         if imageProcessor is null or *imageProcessor is not null.</li>
- *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER} if the processing type is invalid.</li>
- *         </ul>
+ * The *imageProcessor must be null before passed in.
+ * @param type Use IMAGE_PROCESSING_TYPE_XXX to specify the processing type. The processing type of the instance can not
+ * be changed.
+ * @return {@link IMAGE_PROCESSING_SUCCESS} if creating an image processing successfully. \n
+ * {@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the type is not supported. For example, if metadata
+ * generation is not supported by vendor, it returns unsupported processing. \n
+ * {@link IMAGE_PROCESSING_ERROR_CREATE_FAILED} if failed to create an image processing. \n
+ * {@link IMAGE_PROCESSING_ERROR_INVALID_INSTANCE} if instance is null or <b>*</b>instance is <b>not</b> null. \n
+ * {@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER} if type is invalid. \n
  * @since 13
  */
 ImageProcessing_ErrorCode OH_ImageProcessing_Create(OH_ImageProcessing** imageProcessor, int32_t type);
@@ -401,7 +397,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
 ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_ImageProcessing *imageProcessor,
     OH_PixelmapNative *sourceImage, OH_PixelmapNative *sourceGainmap, OH_PixelmapNative *foregroundImage,
     double hdrBrightnessRatio, OH_PixelmapNative *destinationImage, OH_PixelmapNative *destinationGainmap);
- 
+
 /**
  * @brief Composites an SDR image onto a single-layer HDR image.
  *
