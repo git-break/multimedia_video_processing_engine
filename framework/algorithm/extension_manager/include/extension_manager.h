@@ -119,6 +119,7 @@ public:
     std::optional<InstanceVariableType> GetInstance(int32_t id);
     bool FindImageConverterExtension(const FrameInfo &inputInfo, const FrameInfo &outputInfo) const;
     bool FindImageComposeExtension(const FrameInfo &inputInfo, const FrameInfo &outputInfo) const;
+    bool FindImageSdrOnHdrCompositionExtension(const FrameInfo& inputInfo, const FrameInfo& outputInfo) const;
     bool FindImageDecomposeExtension(const FrameInfo &inputInfo, const FrameInfo &outputInfo) const;
     bool FindImageMetadataGenExtension(const FrameInfo &inputInfo) const;
 private:
@@ -142,7 +143,9 @@ private:
     ExtensionList LoadStaticImageExtensions(
     const std::unordered_map<std::string, RegisterExtensionFunc> staticListRegisterMap) const;
     ExtensionList LoadDynamicMetadataGenExtensions() const;
-    ExtensionList LoadDynamicComposeExtensions() const;
+    bool HasCompositionCapability(const FrameInfo& inputInfo, const FrameInfo& outputInfo,
+        const char* registerSymbol) const;
+    ExtensionList LoadDynamicComposeExtensions(const char* registerSymbol) const;
     ExtensionList LoadDynamicDecomposeExtensions() const;
     void LoadDynamicExtensions(ExtensionList& extensionList) const;
     template<typename T> T BuildCaps(const ExtensionList& extensionList) const;
@@ -183,7 +186,7 @@ private:
         const ColorSpaceInfo outputInfo);
     extern "C" bool ImageProcessing_QuerySdrOnHdrCompositionSupport(
         const HdrColorSpaceInfo& input, const ColorSpaceInfo& foreground,
-        const HdrColorSpaceInfo& output, bool& isSupported);
+        const HdrColorSpaceInfo& output);
     extern "C" bool ImageProcessing_IsMetadataGenerationSupported(const ColorSpaceInfo inputInfo);
 } // namespace Extension
 } // namespace VideoProcessingEngine

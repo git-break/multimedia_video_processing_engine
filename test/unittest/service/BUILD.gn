@@ -55,6 +55,7 @@ ohos_unittest("services_test") {
     "$VIDEO_PROCESSING_ENGINE_ROOT_DIR/services:videoprocessingserviceimpl",
   ]
   external_deps = [
+    "access_token:libaccesstoken_sdk",
     "video_processing_engine:videoprocessingengine",
     "video_processing_engine:videoprocessingservice",
     "c_utils:utils",

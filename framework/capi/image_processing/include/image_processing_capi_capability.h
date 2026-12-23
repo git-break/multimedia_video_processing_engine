@@ -20,6 +20,7 @@
 #include <dlfcn.h>
 #include <functional>
 #include <mutex>
+#include <optional>
 #include <unordered_map>
 
 #include "algorithm_common.h"
@@ -121,9 +122,12 @@ public:
     bool CheckDecompositionSupport(const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
         const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
         const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo);
-    bool CheckSdrOnHdrCompositionSupport(
-        const HdrColorSpaceInfo& input, const ColorSpaceInfo& foreground,
-        const HdrColorSpaceInfo& output, bool& isSupported);
+    struct HdrInfo {
+        const ImageProcessing_ColorSpaceInfo* image;
+        std::optional<const ImageProcessing_ColorSpaceInfo*> gainmap = std::nullopt;
+    };
+    ImageProcessing_ErrorCode CheckSdrOnHdrCompositionSupport(const HdrInfo& source,
+        const ImageProcessing_ColorSpaceInfo* foregroundImage, const HdrInfo& destination, bool* isSupported);
     bool CheckMetadataGenerationSupport(const ImageProcessing_ColorSpaceInfo* sourceImageInfo);
     
 private:

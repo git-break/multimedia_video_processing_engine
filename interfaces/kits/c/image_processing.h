@@ -139,7 +139,7 @@ bool OH_ImageProcessing_IsDecompositionSupported(
  *         </ul>
  * @since 26.1.0
  */
-ImageProcessing_ErrorCode OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported(
+ImageProcessing_ErrorCode OH_ImageProcessing_GetIsSdrOnSingleLayerHdrCompositionSupported(
     const ImageProcessing_ColorSpaceInfo *sourceImageInfo,
     const ImageProcessing_ColorSpaceInfo *foregroundImageInfo,
     const ImageProcessing_ColorSpaceInfo *destinationImageInfo,
@@ -165,7 +165,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSup
  *         </ul>
  * @since 26.1.0
  */
-ImageProcessing_ErrorCode OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported(
+ImageProcessing_ErrorCode OH_ImageProcessing_GetIsSdrOnDualLayerHdrCompositionSupported(
     const ImageProcessing_ColorSpaceInfo *sourceImageInfo,
     const ImageProcessing_ColorSpaceInfo *sourceGainmapInfo,
     const ImageProcessing_ColorSpaceInfo *foregroundImageInfo,
@@ -391,7 +391,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
  *         <li>{@link IMAGE_PROCESSING_ERROR_UNKNOWN}
  *         if the permission check fails or an unexpected error occurs.</li>
  *         </ul>
- * @see OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported
+ * @see OH_ImageProcessing_GetIsSdrOnDualLayerHdrCompositionSupported
  * @since 26.1.0
  */
 ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_ImageProcessing *imageProcessor,
@@ -427,7 +427,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_Image
  *         <li>{@link IMAGE_PROCESSING_ERROR_UNKNOWN}
  *         if the permission check fails or an unexpected error occurs.</li>
  *         </ul>
- * @see OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported
+ * @see OH_ImageProcessing_GetIsSdrOnSingleLayerHdrCompositionSupported
  * @since 26.1.0
  */
 ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnSingleLayerHdr(OH_ImageProcessing *imageProcessor,

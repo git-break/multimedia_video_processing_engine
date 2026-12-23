@@ -22,7 +22,9 @@
 #include <iservice_registry.h>
 #include <system_ability_definition.h>
 
+#include "accesstoken_kit.h"
 #include "algorithm_errors.h"
+#include "ipc_skeleton.h"
 #include "surface_buffer.h"
 #include "vpe_model_path.h"
 #include "vpe_sa_constants.h"
@@ -165,6 +167,13 @@ ErrCode VideoProcessingServer::DecomposeImage(int32_t clientID, const SurfaceBuf
         outputGainmap.surfacebuffer != nullptr, VPE_ALGO_ERR_INVALID_PARAM, "Invalid input: input or output is null!");
     return Execute(clientID,
         std::bind(&VpeAlgo::DecomposeImage, _1, _2, inputImage, outputSdrImage, outputGainmap), VPE_LOG_INFO);
+}
+
+ErrCode VideoProcessingServer::CheckSdrOnHdrCompositionPermission(bool& isSystemApp)
+{
+    isSystemApp = OHOS::Security::AccessToken::AccessTokenKit::IsSystemAppByFullTokenID(
+        OHOS::IPCSkeleton::GetCallingFullTokenID());
+    return VPE_ALGO_ERR_OK;
 }
 
 ErrCode VideoProcessingServer::CompositeSdrOnHdr(int32_t clientID, const HdrImage& input,

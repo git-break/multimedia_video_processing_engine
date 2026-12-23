@@ -16,6 +16,7 @@
 #include "image_processing_impl.h"
 
 #include "image_processing_factory.h"
+#include "image_processing_utils.h"
 #include "vpe_log.h"
 
 using namespace OHOS::Media::VideoProcessingEngine;
@@ -29,6 +30,12 @@ ImageProcessing_ErrorCode OH_ImageProcessing::Create(OH_ImageProcessing** instan
     CHECK_AND_RETURN_RET_LOG(ImageProcessingFactory::IsValid(type), IMAGE_PROCESSING_ERROR_INVALID_PARAMETER,
         "VPE image processing type(%{public}d) is invalid!", type);
 
+    if (type == IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION) {
+        auto permission = ImageProcessingUtils::CheckCompositionPermission();
+        if (permission != IMAGE_PROCESSING_SUCCESS) {
+            return IMAGE_PROCESSING_ERROR_CREATE_FAILED;
+        }
+    }
     *instance = new(std::nothrow) OH_ImageProcessing(type);
     CHECK_AND_RETURN_RET_LOG(*instance != nullptr, IMAGE_PROCESSING_ERROR_NO_MEMORY,
         "VPE image processing out of memory!");

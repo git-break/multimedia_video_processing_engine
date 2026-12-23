@@ -129,8 +129,8 @@ extern const int32_t IMAGE_PROCESSING_TYPE_DETAIL_ENHANCER;
 /**
  * @brief Processing type for compositing an SDR image onto an HDR image.
  *
- * Use {@link OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported} or
- * {@link OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported} to check support.
+ * Use {@link OH_ImageProcessing_GetIsSdrOnSingleLayerHdrCompositionSupported} or
+ * {@link OH_ImageProcessing_GetIsSdrOnDualLayerHdrCompositionSupported} to check support.
  *
  * @systemapi
  * @see OH_ImageProcessing_Create

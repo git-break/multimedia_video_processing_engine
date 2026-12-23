@@ -62,12 +62,12 @@
     {
         "first_introduced": "26.1.0",
         "api_type": "system",
-        "name": "OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported"
+        "name": "OH_ImageProcessing_GetIsSdrOnSingleLayerHdrCompositionSupported"
     },
     {
         "first_introduced": "26.1.0",
         "api_type": "system",
-        "name": "OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported"
+        "name": "OH_ImageProcessing_GetIsSdrOnDualLayerHdrCompositionSupported"
     },
     {
         "first_introduced": "26.1.0",

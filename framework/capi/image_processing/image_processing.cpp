@@ -22,7 +22,6 @@
 #include "image_processing_capi_capability.h"
 #include "image_environment_native.h"
 #include "image_processing_impl.h"
-#include "image_processing_utils.h"
 
 using namespace OHOS::Media::VideoProcessingEngine;
 
@@ -96,61 +95,17 @@ bool OH_ImageProcessing_IsDecompositionSupported(
     return flag;
 }
 
-namespace {
-bool ConvertCompositionInfo(const ImageProcessing_ColorSpaceInfo* info, ColorSpaceInfo& result)
-{
-    if (info == nullptr) {
-        return false;
-    }
-    auto pixel = IMAGE_FORMAT_MAP.find(static_cast<OHOS::Media::PixelFormat>(info->pixelFormat));
-    auto metadata = HDR_METADATA_TYPE_MAP.find(static_cast<ImagePixelmapHdrMetadataType>(info->metadataType));
-    auto color = COLORSPACE_MAP.find(static_cast<ImagePixelmapColorspace>(info->colorSpace));
-    if (pixel == IMAGE_FORMAT_MAP.end() || metadata == HDR_METADATA_TYPE_MAP.end() || color == COLORSPACE_MAP.end()) {
-        return false;
-    }
-    result.pixelFormat = pixel->second;
-    result.metadataType = metadata->second;
-    result.colorSpace = color->second;
-    return true;
-}
-
-ImageProcessing_ErrorCode QuerySdrOnHdrComposition(const HdrColorSpaceInfo& input, const ColorSpaceInfo& foreground,
-    const HdrColorSpaceInfo& output, bool& isSupported)
-{
-    auto permission = ImageProcessingUtils::CheckCompositionPermission();
-    if (permission != IMAGE_PROCESSING_SUCCESS) {
-        return permission;
-    }
-    auto& capability = ImageProcessingCapiCapability::Get();
-    capability.LoadLibrary();
-    bool success = capability.CheckSdrOnHdrCompositionSupport(input, foreground, output, isSupported);
-    capability.UnloadLibrary();
-    return success ? IMAGE_PROCESSING_SUCCESS : IMAGE_PROCESSING_ERROR_UNKNOWN;
-}
-} // namespace
-
-ImageProcessing_ErrorCode OH_ImageProcessing_IsSdrOnSingleLayerHdrCompositionSupported(
+ImageProcessing_ErrorCode OH_ImageProcessing_GetIsSdrOnSingleLayerHdrCompositionSupported(
     const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
     const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
     const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
     bool* isSupported)
 {
-    if (isSupported == nullptr) {
-        return IMAGE_PROCESSING_ERROR_INVALID_PARAMETER;
-    }
-    *isSupported = false;
-    HdrColorSpaceInfo input;
-    HdrColorSpaceInfo output;
-    ColorSpaceInfo foreground;
-    if (!ConvertCompositionInfo(sourceImageInfo, input.image) ||
-        !ConvertCompositionInfo(foregroundImageInfo, foreground) ||
-        !ConvertCompositionInfo(destinationImageInfo, output.image)) {
-        return IMAGE_PROCESSING_ERROR_INVALID_PARAMETER;
-    }
-    return QuerySdrOnHdrComposition(input, foreground, output, *isSupported);
+    return ImageProcessingCapiCapability::Get().CheckSdrOnHdrCompositionSupport({ sourceImageInfo },
+        foregroundImageInfo, { destinationImageInfo }, isSupported);
 }
 
-ImageProcessing_ErrorCode OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSupported(
+ImageProcessing_ErrorCode OH_ImageProcessing_GetIsSdrOnDualLayerHdrCompositionSupported(
     const ImageProcessing_ColorSpaceInfo* sourceImageInfo,
     const ImageProcessing_ColorSpaceInfo* sourceGainmapInfo,
     const ImageProcessing_ColorSpaceInfo* foregroundImageInfo,
@@ -158,21 +113,8 @@ ImageProcessing_ErrorCode OH_ImageProcessing_IsSdrOnDualLayerHdrCompositionSuppo
     const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo,
     bool* isSupported)
 {
-    if (isSupported == nullptr) {
-        return IMAGE_PROCESSING_ERROR_INVALID_PARAMETER;
-    }
-    *isSupported = false;
-    HdrColorSpaceInfo input;
-    HdrColorSpaceInfo output;
-    ColorSpaceInfo foreground;
-    if (!ConvertCompositionInfo(sourceImageInfo, input.image) ||
-        !ConvertCompositionInfo(foregroundImageInfo, foreground) ||
-        !ConvertCompositionInfo(destinationImageInfo, output.image) ||
-        !ConvertCompositionInfo(sourceGainmapInfo, input.gainmap.emplace()) ||
-        !ConvertCompositionInfo(destinationGainmapInfo, output.gainmap.emplace())) {
-        return IMAGE_PROCESSING_ERROR_INVALID_PARAMETER;
-    }
-    return QuerySdrOnHdrComposition(input, foreground, output, *isSupported);
+    return ImageProcessingCapiCapability::Get().CheckSdrOnHdrCompositionSupport({ sourceImageInfo, sourceGainmapInfo },
+        foregroundImageInfo, { destinationImageInfo, destinationGainmapInfo }, isSupported);
 }
 
 bool OH_ImageProcessing_IsMetadataGenerationSupported(const ImageProcessing_ColorSpaceInfo* sourceImageInfo)
@@ -185,12 +127,6 @@ bool OH_ImageProcessing_IsMetadataGenerationSupported(const ImageProcessing_Colo
 
 ImageProcessing_ErrorCode OH_ImageProcessing_Create(OH_ImageProcessing** imageProcessor, int type)
 {
-    if (type == IMAGE_PROCESSING_TYPE_SDR_ON_HDR_COMPOSITION) {
-        auto permission = ImageProcessingUtils::CheckCompositionPermission();
-        if (permission != IMAGE_PROCESSING_SUCCESS) {
-            return IMAGE_PROCESSING_ERROR_CREATE_FAILED;
-        }
-    }
     return OH_ImageProcessing::Create(imageProcessor, type, ImageProcessingCapiCapability::Get().GetOpenGLContext(),
         ImageProcessingCapiCapability::Get().GetClContext());
 }
@@ -264,14 +200,6 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_Image
     OH_PixelmapNative* sourceImage, OH_PixelmapNative* sourceGainmap, OH_PixelmapNative* foregroundImage,
     double hdrBrightnessRatio, OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap)
 {
-    CHECK_AND_RETURN_RET_LOG(imageProcessor != nullptr, IMAGE_PROCESSING_ERROR_INVALID_INSTANCE,
-        "Image processor is null!");
-    auto permission = ImageProcessingUtils::CheckCompositionPermission();
-    if (permission != IMAGE_PROCESSING_SUCCESS) {
-        return permission;
-    }
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
-        IMAGE_PROCESSING_ERROR_INVALID_VALUE, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     return CallImageProcessing(imageProcessor, [&sourceImage, &sourceGainmap, &foregroundImage, &hdrBrightnessRatio,
         &destinationImage, &destinationGainmap](std::shared_ptr<IImageProcessingNative>& obj) {
         return obj->CompositeSdrOnDualLayerHdr(sourceImage, sourceGainmap, foregroundImage, hdrBrightnessRatio,
@@ -283,14 +211,6 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnSingleLayerHdr(OH_Ima
     OH_PixelmapNative* sourceImage, OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio,
     OH_PixelmapNative* destinationImage)
 {
-    CHECK_AND_RETURN_RET_LOG(imageProcessor != nullptr, IMAGE_PROCESSING_ERROR_INVALID_INSTANCE,
-        "Image processor is null!");
-    auto permission = ImageProcessingUtils::CheckCompositionPermission();
-    if (permission != IMAGE_PROCESSING_SUCCESS) {
-        return permission;
-    }
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
-        IMAGE_PROCESSING_ERROR_INVALID_VALUE, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     return CallImageProcessing(imageProcessor, [&sourceImage, &foregroundImage, &hdrBrightnessRatio,
         &destinationImage](std::shared_ptr<IImageProcessingNative>& obj) {
         return obj->CompositeSdrOnSingleLayerHdr(sourceImage, foregroundImage, hdrBrightnessRatio, destinationImage);

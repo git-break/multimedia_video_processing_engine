@@ -196,8 +196,6 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::CompositeSdrOnDualLaye
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && sourceGainmap != nullptr && foregroundImage != nullptr &&
         destinationImage != nullptr && destinationGainmap != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
-        IMAGE_PROCESSING_ERROR_INVALID_VALUE, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     sptr<SurfaceBuffer> sourceImageSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> sourceGainmapSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> foregroundSurfaceBuffer = nullptr;
@@ -234,8 +232,6 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::CompositeSdrOnSingleLa
     CHECK_AND_RETURN_RET_LOG(ret == IMAGE_PROCESSING_SUCCESS, ret, "cSetParameter failed!");
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && foregroundImage != nullptr && destinationImage != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "sourceImage or destinationImage is null!");
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
-        IMAGE_PROCESSING_ERROR_INVALID_VALUE, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     sptr<SurfaceBuffer> sourceImageSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> foregroundSurfaceBuffer = nullptr;
     sptr<SurfaceBuffer> destinationImageSurfaceBuffer = nullptr;

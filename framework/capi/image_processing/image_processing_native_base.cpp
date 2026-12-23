@@ -19,6 +19,7 @@
 #include "pixelmap_native_impl.h"
 
 #include "image_environment_native.h"
+#include "image_processing_utils.h"
 #include "vpe_log.h"
 
 using namespace OHOS;
@@ -122,11 +123,13 @@ ImageProcessing_ErrorCode ImageProcessingNativeBase::CompositeSdrOnDualLayerHdr(
     OH_PixelmapNative* sourceGainmap, OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio,
     OH_PixelmapNative* destinationImage, OH_PixelmapNative* destinationGainmap)
 {
+    auto permission = ImageProcessingUtils::CheckCompositionPermission();
+    if (permission != IMAGE_PROCESSING_SUCCESS) {
+        return permission;
+    }
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && sourceGainmap != nullptr && foregroundImage != nullptr &&
         destinationImage != nullptr && destinationGainmap != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "parameter is null!");
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
-        IMAGE_PROCESSING_ERROR_INVALID_VALUE, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     auto destPixelmap = destinationImage->GetInnerPixelmap();
     auto destGainmapPixelmap = destinationGainmap->GetInnerPixelmap();
     return CompositeSdrOnDualLayerHdr(sourceImage->GetInnerPixelmap(), sourceGainmap->GetInnerPixelmap(),
@@ -136,10 +139,12 @@ ImageProcessing_ErrorCode ImageProcessingNativeBase::CompositeSdrOnDualLayerHdr(
 ImageProcessing_ErrorCode ImageProcessingNativeBase::CompositeSdrOnSingleLayerHdr(OH_PixelmapNative* sourceImage,
     OH_PixelmapNative* foregroundImage, double hdrBrightnessRatio, OH_PixelmapNative* destinationImage)
 {
+    auto permission = ImageProcessingUtils::CheckCompositionPermission();
+    if (permission != IMAGE_PROCESSING_SUCCESS) {
+        return permission;
+    }
     CHECK_AND_RETURN_RET_LOG(sourceImage != nullptr && foregroundImage != nullptr && destinationImage != nullptr,
         IMAGE_PROCESSING_ERROR_INVALID_PARAMETER, "parameter is null!");
-    CHECK_AND_RETURN_RET_LOG(hdrBrightnessRatio >= 1.0,
-        IMAGE_PROCESSING_ERROR_INVALID_VALUE, "hdrBrightnessRatio must be greater than or equal to 1.0!");
     auto destPixelmap = destinationImage->GetInnerPixelmap();
     return CompositeSdrOnSingleLayerHdr(sourceImage->GetInnerPixelmap(), foregroundImage->GetInnerPixelmap(),
         hdrBrightnessRatio, destPixelmap);

@@ -190,16 +190,64 @@ bool ImageProcessingCapiCapability::CheckDecompositionSupport(
     return isDecompositionSupported_(inputInfo, outputInfo);
 }
 
-bool ImageProcessingCapiCapability::CheckSdrOnHdrCompositionSupport(
-    const HdrColorSpaceInfo& input, const ColorSpaceInfo& foreground,
-    const HdrColorSpaceInfo& output, bool& isSupported)
+namespace {
+bool ConvertCompositionInfo(const ImageProcessing_ColorSpaceInfo* info, ColorSpaceInfo& result)
 {
-    if (mLibHandle == nullptr) {
+    if (info == nullptr) {
         return false;
     }
-    using Query = bool (*)(const HdrColorSpaceInfo&, const ColorSpaceInfo&, const HdrColorSpaceInfo&, bool&);
-    auto query = reinterpret_cast<Query>(dlsym(mLibHandle, "ImageProcessing_QuerySdrOnHdrCompositionSupport"));
-    return query && query(input, foreground, output, isSupported);
+    auto pixel = IMAGE_FORMAT_MAP.find(static_cast<OHOS::Media::PixelFormat>(info->pixelFormat));
+    auto metadata = HDR_METADATA_TYPE_MAP.find(static_cast<ImagePixelmapHdrMetadataType>(info->metadataType));
+    auto color = COLORSPACE_MAP.find(static_cast<ImagePixelmapColorspace>(info->colorSpace));
+    if (pixel == IMAGE_FORMAT_MAP.end() || metadata == HDR_METADATA_TYPE_MAP.end() || color == COLORSPACE_MAP.end()) {
+        return false;
+    }
+    result.pixelFormat = pixel->second;
+    result.metadataType = metadata->second;
+    result.colorSpace = color->second;
+    return true;
+}
+
+bool ConvertHdrInfo(const ImageProcessingCapiCapability::HdrInfo& info, HdrColorSpaceInfo& result)
+{
+    auto role = info.gainmap ? BASE : ALTERNATE;
+    if (!ConvertCompositionInfo(info.image, result.image) || info.image->metadataType != role) {
+        return false;
+    }
+    return !info.gainmap || (ConvertCompositionInfo(*info.gainmap, result.gainmap.emplace()) &&
+        (*info.gainmap)->metadataType == GAINMAP);
+}
+} // namespace
+
+ImageProcessing_ErrorCode ImageProcessingCapiCapability::CheckSdrOnHdrCompositionSupport(const HdrInfo& source,
+    const ImageProcessing_ColorSpaceInfo* foregroundImage, const HdrInfo& destination, bool* isSupported)
+{
+    if (isSupported == nullptr) {
+        return IMAGE_PROCESSING_ERROR_INVALID_PARAMETER;
+    }
+    *isSupported = false;
+    auto permission = ImageProcessingUtils::CheckCompositionPermission();
+    if (permission != IMAGE_PROCESSING_SUCCESS) {
+        return permission;
+    }
+    HdrColorSpaceInfo input;
+    HdrColorSpaceInfo output;
+    ColorSpaceInfo foreground;
+    if (!ConvertHdrInfo(source, input) || !ConvertHdrInfo(destination, output) ||
+        !ConvertCompositionInfo(foregroundImage, foreground)) {
+        return IMAGE_PROCESSING_ERROR_INVALID_PARAMETER;
+    }
+    using Query = bool (*)(const HdrColorSpaceInfo&, const ColorSpaceInfo&, const HdrColorSpaceInfo&);
+    LoadLibrary();
+    auto query = mLibHandle ? reinterpret_cast<Query>(dlsym(mLibHandle,
+        "ImageProcessing_QuerySdrOnHdrCompositionSupport")) : nullptr;
+    if (query == nullptr) {
+        UnloadLibrary();
+        return IMAGE_PROCESSING_ERROR_UNKNOWN;
+    }
+    *isSupported = query(input, foreground, output);
+    UnloadLibrary();
+    return IMAGE_PROCESSING_SUCCESS;
 }
 
 bool ImageProcessingCapiCapability::CheckMetadataGenerationSupport(
