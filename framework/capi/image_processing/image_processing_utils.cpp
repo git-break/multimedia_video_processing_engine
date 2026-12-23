@@ -16,7 +16,6 @@
 #include "image_processing_utils.h"
 
 #include <atomic>
-#include <mutex>
 #include <unordered_map>
 
 #include "video_processing_client.h"
@@ -118,15 +117,7 @@ ImageProcessing_ErrorCode ImageProcessingUtils::SetSurfaceBufferToPixelMap(const
 ImageProcessing_ErrorCode ImageProcessingUtils::CheckCompositionPermission()
 {
     static std::atomic<PermissionStatus> status { PermissionStatus::UNKNOWN };
-    static std::mutex mutex;
     auto current = status.load();
-    if (current != PermissionStatus::UNKNOWN) {
-        return current == PermissionStatus::GRANTED ? IMAGE_PROCESSING_SUCCESS :
-            IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP;
-    }
-
-    std::lock_guard<std::mutex> lock(mutex);
-    current = status.load();
     if (current != PermissionStatus::UNKNOWN) {
         return current == PermissionStatus::GRANTED ? IMAGE_PROCESSING_SUCCESS :
             IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP;
