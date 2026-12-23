@@ -179,7 +179,13 @@ public:
     VPEAlgoErrCode DecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap);
 
+    /**
+     * @brief Check whether the caller is a system application.
+     * @param isSystemApp On success, true for a system application and false otherwise.
+     * @return VPE_ALGO_ERR_OK if the check succeeds, otherwise an algorithm error code.
+     */
     VPEAlgoErrCode CheckSdrOnHdrCompositionPermission(bool& isSystemApp);
+
     /**
      * @brief Composite an SDR image onto a single-layer or dual-layer HDR image.
      * @param clientID Client ID returned by {@link Create}.

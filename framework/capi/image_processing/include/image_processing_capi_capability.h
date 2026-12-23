@@ -144,7 +144,6 @@ private:
     std::mutex lock_;
     int32_t usedInstance_ {0};
     void* mLibHandle{};
-    bool algoLoaded_{false};
     LibFunction isDecompositionSupported_{nullptr};
     LibFunction isColorSpaceConversionSupported_{nullptr};
     LibFunction isCompositionSupported_{nullptr};

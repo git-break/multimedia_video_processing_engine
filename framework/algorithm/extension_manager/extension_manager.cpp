@@ -480,7 +480,10 @@ bool ImageProcessing_IsSdrOnHdrCompositionSupported(
     FrameInfo outputInfo;
     outputInfo.colorSpace = {GetColorSpaceInfo(output.image.colorSpace), output.image.metadataType};
     outputInfo.pixelFormat = output.image.pixelFormat;
-    return ExtensionManager::GetInstance().FindImageSdrOnHdrCompositionExtension(inputInfo, outputInfo);
+    ExtensionManager::GetInstance().IncreaseInstance();
+    auto flag = ExtensionManager::GetInstance().FindImageSdrOnHdrCompositionExtension(inputInfo, outputInfo);
+    ExtensionManager::GetInstance().DecreaseInstance();
+    return flag;
 }
 
 bool ImageProcessing_IsMetadataGenerationSupported(const ColorSpaceInfo inputInfo)

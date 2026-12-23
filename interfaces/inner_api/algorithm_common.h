@@ -118,14 +118,6 @@ enum class MetadataGeneratorAlgoType {
     META_GEN_ALGO_TYPE_VIDEO  // video
 };
 
-enum class ColorSpaceConverterType {
-    DEFAULT_ALGO_TYPE, // 默认算法枚举值
-    DECOMPOSE_ALGO_TYPE, // 单层HDR图片-> SDR + gainmap
-    CAL_GAINMAP_ALGO_TYPE, // 单层HDR图片 + SDR -> gainmap
-    VIDEO_AIHDR_GTM_ALGO_TYPE, // HDR视频 + SDR -> HDR
-    SDR_ON_HDR_COMPOSITION_ALGO_TYPE,  // Composite SDR onto single-layer or dual-layer HDR.
-};
-
 enum class VideoMetadataGeneratorStyle {
     META_GEN_CONTRAST_STYLE = 0,
     META_GEN_BRIGHT_STYLE = 1

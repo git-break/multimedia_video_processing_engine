@@ -196,8 +196,7 @@ typedef enum ImageDetailEnhancer_QualityLevel {
 typedef enum ImageProcessing_ErrorCode {
     /** @error Operation is successful. */
     IMAGE_PROCESSING_SUCCESS,
-    /**
-     * @brief A non-system application calls a system API.
+    /** @error A non-system application calls a system API.
      * @since 26.1.0
      */
     IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP = 202,

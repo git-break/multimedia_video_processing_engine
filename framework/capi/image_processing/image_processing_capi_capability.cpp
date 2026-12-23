@@ -78,7 +78,7 @@ void ImageProcessingCapiCapability::UnloadLibrary()
     if ((usedInstance_ == 0) && (mLibHandle != nullptr)) {
         dlclose(mLibHandle);
         mLibHandle = nullptr;
-        algoLoaded_ = false;
+        isMetadataGenSupported_ = nullptr;
         isSdrOnHdrCompositionSupported_ = nullptr;
     }
 }
@@ -228,10 +228,6 @@ ImageProcessing_ErrorCode ImageProcessingCapiCapability::CheckSdrOnHdrCompositio
         return IMAGE_PROCESSING_ERROR_INVALID_PARAMETER;
     }
     *isSupported = false;
-    auto permission = ImageProcessingUtils::CheckCompositionPermission();
-    if (permission != IMAGE_PROCESSING_SUCCESS) {
-        return permission;
-    }
     HdrColorSpaceInfo input;
     HdrColorSpaceInfo output;
     ColorSpaceInfo foreground;
@@ -242,8 +238,10 @@ ImageProcessing_ErrorCode ImageProcessingCapiCapability::CheckSdrOnHdrCompositio
     auto status = LoadAlgo();
     CHECK_AND_RETURN_RET_LOG(status == IMAGE_PROCESSING_SUCCESS && isSdrOnHdrCompositionSupported_ != nullptr,
         IMAGE_PROCESSING_ERROR_UNKNOWN, "Failed to load SDR on HDR composition support");
-    *isSupported = isSdrOnHdrCompositionSupported_(input, foreground, output);
-    return IMAGE_PROCESSING_SUCCESS;
+    auto permission = ImageProcessingUtils::CheckCompositionPermission();
+    *isSupported = (permission == IMAGE_PROCESSING_SUCCESS) &&
+        isSdrOnHdrCompositionSupported_(input, foreground, output);
+    return permission;
 }
 
 bool ImageProcessingCapiCapability::CheckMetadataGenerationSupport(
@@ -272,7 +270,8 @@ bool ImageProcessingCapiCapability::CheckMetadataGenerationSupport(
 ImageProcessing_ErrorCode ImageProcessingCapiCapability::LoadAlgo()
 {
     std::lock_guard<std::mutex> lock(lock_);
-    if (algoLoaded_) {
+    // The last required symbol is set once per library lifetime.
+    if (isMetadataGenSupported_ != nullptr) {
         return IMAGE_PROCESSING_SUCCESS;
     }
     CHECK_AND_RETURN_RET_LOG(mLibHandle != nullptr, IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING,
@@ -292,10 +291,8 @@ ImageProcessing_ErrorCode ImageProcessingCapiCapability::LoadAlgo()
     CHECK_AND_RETURN_RET_LOG(isMetadataGenSupported_ != nullptr, IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING,
         "Failed to locate %s in - %s", "ImageProcessing_IsMetadataGenerationSupported",
         dlerror());
-    // Older libraries may lack this symbol. Only the SDR on HDR query requires it.
     isSdrOnHdrCompositionSupported_ = reinterpret_cast<LibSdrOnHdrFunction>(dlsym(mLibHandle,
         "ImageProcessing_IsSdrOnHdrCompositionSupported"));
-    algoLoaded_ = true;
     return IMAGE_PROCESSING_SUCCESS;
 }
 

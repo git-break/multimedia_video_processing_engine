@@ -380,6 +380,8 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
  *         <li>{@link IMAGE_PROCESSING_SUCCESS} if the operation succeeds.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_INSTANCE} if the instance is invalid.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER} if an image is null.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED}
+ *         if the image processor is not initialized or initialization fails.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_VALUE}
  *         if hdrBrightnessRatio is below 1.0 or NaN or an image property is invalid.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the operation is unsupported.</li>
@@ -416,6 +418,8 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_Image
  *         <li>{@link IMAGE_PROCESSING_SUCCESS} if the operation succeeds.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_INSTANCE} if the instance is invalid.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_PARAMETER} if an image is null.</li>
+ *         <li>{@link IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED}
+ *         if the image processor is not initialized or initialization fails.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_VALUE}
  *         if hdrBrightnessRatio is below 1.0 or NaN or an image property is invalid.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the operation is unsupported.</li>
