@@ -143,9 +143,8 @@ private:
     ExtensionList LoadStaticImageExtensions(
     const std::unordered_map<std::string, RegisterExtensionFunc> staticListRegisterMap) const;
     ExtensionList LoadDynamicMetadataGenExtensions() const;
-    bool HasCompositionCapability(const FrameInfo& inputInfo, const FrameInfo& outputInfo,
-        const char* registerSymbol) const;
-    ExtensionList LoadDynamicComposeExtensions(const char* registerSymbol) const;
+    ExtensionList LoadDynamicComposeExtensions() const;
+    ExtensionList LoadDynamicSdrOnHdrCompositionExtensions() const;
     ExtensionList LoadDynamicDecomposeExtensions() const;
     void LoadDynamicExtensions(ExtensionList& extensionList) const;
     template<typename T> T BuildCaps(const ExtensionList& extensionList) const;
@@ -184,7 +183,7 @@ private:
         const ColorSpaceInfo outputInfo);
     extern "C" bool ImageProcessing_IsDecompositionSupported(const ColorSpaceInfo inputInfo,
         const ColorSpaceInfo outputInfo);
-    extern "C" bool ImageProcessing_QuerySdrOnHdrCompositionSupport(
+    extern "C" bool ImageProcessing_IsSdrOnHdrCompositionSupported(
         const HdrColorSpaceInfo& input, const ColorSpaceInfo& foreground,
         const HdrColorSpaceInfo& output);
     extern "C" bool ImageProcessing_IsMetadataGenerationSupported(const ColorSpaceInfo inputInfo);

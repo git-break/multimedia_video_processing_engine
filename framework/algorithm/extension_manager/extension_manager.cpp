@@ -354,20 +354,26 @@ bool ExtensionManager::FindImageConverterExtension(
 bool ExtensionManager::FindImageComposeExtension(
     const FrameInfo &inputInfo, const FrameInfo &outputInfo) const
 {
-    return HasCompositionCapability(inputInfo, outputInfo, "GetRegisterComposeExtensionFuncs");
+    auto dynamicLibraryLease = std::make_shared<DynamicLibraryLease>();
+    auto extensionList = LoadDynamicComposeExtensions();
+    CHECK_AND_RETURN_RET_LOG(!extensionList.empty(), false, "No extension found");
+    auto colorSpaceConverterCapabilityMap = BuildCaps<ColorSpaceConverterCapabilityMap>(extensionList);
+    CHECK_AND_RETURN_RET_LOG(!colorSpaceConverterCapabilityMap.empty(), false, "No extension available");
+    auto key =
+        std::make_tuple(inputInfo.colorSpace, inputInfo.pixelFormat, outputInfo.colorSpace, outputInfo.pixelFormat);
+    VPE_LOG_PRINT_COLOR_SPACE_CAPBILITY(inputInfo.colorSpace.colorSpaceInfo, inputInfo.pixelFormat);
+    VPE_LOG_PRINT_COLOR_SPACE_CAPBILITY(outputInfo.colorSpace.colorSpaceInfo, outputInfo.pixelFormat);
+    const auto iter = colorSpaceConverterCapabilityMap.find(key);
+    CHECK_AND_RETURN_RET_LOG(iter != colorSpaceConverterCapabilityMap.cend() && !iter->second.empty(), false,
+        "CSC Extension is not found");
+    return true;
 }
 
 bool ExtensionManager::FindImageSdrOnHdrCompositionExtension(
-    const FrameInfo& inputInfo, const FrameInfo& outputInfo) const
+    const FrameInfo &inputInfo, const FrameInfo &outputInfo) const
 {
-    return HasCompositionCapability(inputInfo, outputInfo, "GetRegisterSdrOnHdrCompositionExtensionFuncs");
-}
-
-bool ExtensionManager::HasCompositionCapability(
-    const FrameInfo& inputInfo, const FrameInfo& outputInfo, const char* registerSymbol) const
-{
-    DynamicLibraryLease lease;
-    auto extensionList = LoadDynamicComposeExtensions(registerSymbol);
+    auto dynamicLibraryLease = std::make_shared<DynamicLibraryLease>();
+    auto extensionList = LoadDynamicSdrOnHdrCompositionExtensions();
     CHECK_AND_RETURN_RET_LOG(!extensionList.empty(), false, "No extension found");
     auto colorSpaceConverterCapabilityMap = BuildCaps<ColorSpaceConverterCapabilityMap>(extensionList);
     CHECK_AND_RETURN_RET_LOG(!colorSpaceConverterCapabilityMap.empty(), false, "No extension available");
@@ -461,7 +467,7 @@ bool ImageProcessing_IsDecompositionSupported(const ColorSpaceInfo inputInfo, co
     return flag;
 }
 
-bool ImageProcessing_QuerySdrOnHdrCompositionSupport(
+bool ImageProcessing_IsSdrOnHdrCompositionSupported(
     const HdrColorSpaceInfo& input, const ColorSpaceInfo& foreground, const HdrColorSpaceInfo& output)
 {
     // The CSC table describes the main images. Check the other image roles before lookup.
@@ -546,7 +552,7 @@ ExtensionList ExtensionManager::LoadDynamicMetadataGenExtensions() const
     return extensionList;
 }
 
-ExtensionList ExtensionManager::LoadDynamicComposeExtensions(const char* registerSymbol) const
+ExtensionList ExtensionManager::LoadDynamicComposeExtensions() const
 {
     ExtensionList extensionList {};
     LibFunctionGetRegisters getRegisterComposeExtensionFuncs = nullptr;
@@ -554,14 +560,40 @@ ExtensionList ExtensionManager::LoadDynamicComposeExtensions(const char* registe
         std::lock_guard<std::mutex> lock(instanceCountMtx_);
         CHECK_AND_RETURN_RET_LOG(g_algoHandle != nullptr, {}, "dlopen ext fail!");
         getRegisterComposeExtensionFuncs = reinterpret_cast<LibFunctionGetRegisters>
-            (dlsym(g_algoHandle, registerSymbol));
+            (dlsym(g_algoHandle, "GetRegisterComposeExtensionFuncs"));
     }
     CHECK_AND_RETURN_RET_LOG(getRegisterComposeExtensionFuncs != nullptr, {},
-        "dlsym %{public}s failed!", registerSymbol);
+        "dlsym GetRegisterComposeExtensionFuncs fail!");
 
     auto dynamicExtensionsRegisterMapPtr = getRegisterComposeExtensionFuncs();
     CHECK_AND_RETURN_RET_LOG(dynamicExtensionsRegisterMapPtr != nullptr, {},
-        "Failed to load composition extensions");
+        "get dynamicMetadataGenExtensions fail!!");
+    auto dynamicExtensionsRegisterMap = *dynamicExtensionsRegisterMapPtr;
+    for (auto &reg : dynamicExtensionsRegisterMap) {
+        if (reg.second != nullptr) {
+            VPE_LOGD("Load extension set: %{public}s", reg.first.c_str());
+            reg.second(reinterpret_cast<uintptr_t>(&extensionList));
+        }
+    }
+    return extensionList;
+}
+
+ExtensionList ExtensionManager::LoadDynamicSdrOnHdrCompositionExtensions() const
+{
+    ExtensionList extensionList {};
+    LibFunctionGetRegisters getRegisterSdrOnHdrCompositionExtensionFuncs = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(instanceCountMtx_);
+        CHECK_AND_RETURN_RET_LOG(g_algoHandle != nullptr, {}, "dlopen ext fail!");
+        getRegisterSdrOnHdrCompositionExtensionFuncs = reinterpret_cast<LibFunctionGetRegisters>
+            (dlsym(g_algoHandle, "GetRegisterSdrOnHdrCompositionExtensionFuncs"));
+    }
+    CHECK_AND_RETURN_RET_LOG(getRegisterSdrOnHdrCompositionExtensionFuncs != nullptr, {},
+        "dlsym GetRegisterSdrOnHdrCompositionExtensionFuncs fail!");
+
+    auto dynamicExtensionsRegisterMapPtr = getRegisterSdrOnHdrCompositionExtensionFuncs();
+    CHECK_AND_RETURN_RET_LOG(dynamicExtensionsRegisterMapPtr != nullptr, {},
+        "Failed to load SDR on HDR composition extensions");
     auto dynamicExtensionsRegisterMap = *dynamicExtensionsRegisterMapPtr;
     for (auto &reg : dynamicExtensionsRegisterMap) {
         if (reg.second != nullptr) {

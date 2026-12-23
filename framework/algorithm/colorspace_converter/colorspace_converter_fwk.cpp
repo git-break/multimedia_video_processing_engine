@@ -219,10 +219,7 @@ VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnHdr(const HdrImage& input,
 
     VPE_SYNC_TRACE;
     ret = impl_->CompositeSdrOnHdr(input, foreground, output);
-    if (ret == VPE_ALGO_ERR_INVALID_PARAM || ret == VPE_ALGO_ERR_INVALID_VAL) {
-        return ret;
-    }
-    CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, VPE_ALGO_ERR_UNKNOWN,
+    CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, ret,
         "Composite SDR on HDR failed, ret: %{public}d", ret);
     return VPE_ALGO_ERR_OK;
 }

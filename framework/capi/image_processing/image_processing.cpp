@@ -101,8 +101,11 @@ ImageProcessing_ErrorCode OH_ImageProcessing_GetIsSdrOnSingleLayerHdrComposition
     const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
     bool* isSupported)
 {
-    return ImageProcessingCapiCapability::Get().CheckSdrOnHdrCompositionSupport({ sourceImageInfo },
-        foregroundImageInfo, { destinationImageInfo }, isSupported);
+    ImageProcessingCapiCapability::Get().LoadLibrary();
+    auto flag = ImageProcessingCapiCapability::Get().CheckSdrOnHdrCompositionSupport(
+        { sourceImageInfo }, foregroundImageInfo, { destinationImageInfo }, isSupported);
+    ImageProcessingCapiCapability::Get().UnloadLibrary();
+    return flag;
 }
 
 ImageProcessing_ErrorCode OH_ImageProcessing_GetIsSdrOnDualLayerHdrCompositionSupported(
@@ -113,8 +116,12 @@ ImageProcessing_ErrorCode OH_ImageProcessing_GetIsSdrOnDualLayerHdrCompositionSu
     const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo,
     bool* isSupported)
 {
-    return ImageProcessingCapiCapability::Get().CheckSdrOnHdrCompositionSupport({ sourceImageInfo, sourceGainmapInfo },
-        foregroundImageInfo, { destinationImageInfo, destinationGainmapInfo }, isSupported);
+    ImageProcessingCapiCapability::Get().LoadLibrary();
+    auto flag = ImageProcessingCapiCapability::Get().CheckSdrOnHdrCompositionSupport(
+        { sourceImageInfo, sourceGainmapInfo }, foregroundImageInfo,
+        { destinationImageInfo, destinationGainmapInfo }, isSupported);
+    ImageProcessingCapiCapability::Get().UnloadLibrary();
+    return flag;
 }
 
 bool OH_ImageProcessing_IsMetadataGenerationSupported(const ImageProcessing_ColorSpaceInfo* sourceImageInfo)

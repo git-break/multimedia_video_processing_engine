@@ -135,6 +135,8 @@ private:
         const OHOS::Media::VideoProcessingEngine::ColorSpaceInfo outputInfo);
     using LibMetaFunction = bool (*)(const OHOS::Media::VideoProcessingEngine::ColorSpaceInfo inputInfo);
 
+    using LibSdrOnHdrFunction = bool (*)(const HdrColorSpaceInfo&, const ColorSpaceInfo&, const HdrColorSpaceInfo&);
+
     ImageProcessing_ErrorCode LoadAlgo();
 
     std::shared_ptr<OpenGLContext> openglContext_{nullptr};
@@ -142,10 +144,12 @@ private:
     std::mutex lock_;
     int32_t usedInstance_ {0};
     void* mLibHandle{};
+    bool algoLoaded_{false};
     LibFunction isDecompositionSupported_{nullptr};
     LibFunction isColorSpaceConversionSupported_{nullptr};
     LibFunction isCompositionSupported_{nullptr};
     LibMetaFunction isMetadataGenSupported_{nullptr};
+    LibSdrOnHdrFunction isSdrOnHdrCompositionSupported_{nullptr};
 };
 
 } // namespace VideoProcessingEngine
