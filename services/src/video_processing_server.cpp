@@ -169,23 +169,24 @@ ErrCode VideoProcessingServer::DecomposeImage(int32_t clientID, const SurfaceBuf
         std::bind(&VpeAlgo::DecomposeImage, _1, _2, inputImage, outputSdrImage, outputGainmap), VPE_LOG_INFO);
 }
 
-ErrCode VideoProcessingServer::CheckSdrOnHdrCompositionPermission(bool& isSystemApp)
+ErrCode VideoProcessingServer::IsFeatureSupported(const std::string& feature, bool& isSupported)
 {
-    isSystemApp = OHOS::Security::AccessToken::AccessTokenKit::IsSystemAppByFullTokenID(
-        OHOS::IPCSkeleton::GetCallingFullTokenID());
+    isSupported = feature == SDR_ON_HDR_COMPOSITION_FEATURE &&
+        OHOS::Security::AccessToken::AccessTokenKit::IsSystemAppByFullTokenID(
+            OHOS::IPCSkeleton::GetCallingFullTokenID());
     return VPE_ALGO_ERR_OK;
 }
 
-ErrCode VideoProcessingServer::CompositeSdrOnHdr(int32_t clientID, const HdrImage& input,
-    const ForegroundImageInfo& foreground, HdrImage& output)
+ErrCode VideoProcessingServer::CompositeSdrOnHdr(int32_t clientID, const HdrImageBuffer& input,
+    const EnhancedSdrImageBuffer& foreground, HdrImageBuffer& output)
 {
-    bool isSystemApp = false;
-    auto ret = CheckSdrOnHdrCompositionPermission(isSystemApp);
-    CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK && isSystemApp,
-        VPE_ALGO_ERR_INVALID_OPERATION, "No permission!");
+    bool isSupported = false;
+    auto ret = IsFeatureSupported(SDR_ON_HDR_COMPOSITION_FEATURE, isSupported);
+    CHECK_AND_RETURN_RET_LOG(ret == VPE_ALGO_ERR_OK, ret, "Feature query failed");
+    CHECK_AND_RETURN_RET_LOG(isSupported, VPE_ALGO_ERR_NOT_SYSTEM_APP, "No permission!");
     CHECK_AND_RETURN_RET_LOG(AreCompositionImagesValid(input, foreground, output),
         VPE_ALGO_ERR_INVALID_PARAM, "Invalid composition images");
-    CHECK_AND_RETURN_RET_LOG(foreground.hdrBrightnessRatio >= 1.0,
+    CHECK_AND_RETURN_RET_LOG(IsHdrBrightnessRatioValid(foreground.hdrBrightnessRatio),
         VPE_ALGO_ERR_INVALID_VAL, "Invalid HDR brightness ratio");
     return Execute(clientID, [&](AlgoPtr& algorithm, uint32_t id) {
         return algorithm->CompositeSdrOnHdr(id, input, foreground, output);

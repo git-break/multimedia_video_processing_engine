@@ -186,28 +186,28 @@ VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnDualLayerHdr(const sptr<Sur
     double hdrBrightnessRatio, const sptr<SurfaceBuffer> &outputSdrImage,
     const sptr<SurfaceBuffer> &outputGainmap)
 {
-    HdrImage input(sourceImage, sourceGainmap);
-    ForegroundImageInfo foreground(foregroundImage, hdrBrightnessRatio);
-    HdrImage output(outputSdrImage, outputGainmap);
+    HdrImageBuffer input(sourceImage, sourceGainmap);
+    EnhancedSdrImageBuffer foreground(foregroundImage, hdrBrightnessRatio);
+    HdrImageBuffer output(outputSdrImage, outputGainmap);
     return CompositeSdrOnHdr(input, foreground, output);
 }
 
 VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnSingleLayerHdr(const sptr<SurfaceBuffer> &sourceImage,
     const sptr<SurfaceBuffer> &foregroundImage, double hdrBrightnessRatio, const sptr<SurfaceBuffer> &outputImage)
 {
-    HdrImage input(sourceImage);
-    ForegroundImageInfo foreground(foregroundImage, hdrBrightnessRatio);
-    HdrImage output(outputImage);
+    HdrImageBuffer input(sourceImage);
+    EnhancedSdrImageBuffer foreground(foregroundImage, hdrBrightnessRatio);
+    HdrImageBuffer output(outputImage);
     return CompositeSdrOnHdr(input, foreground, output);
 }
 
-VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnHdr(const HdrImage& input,
-    const ForegroundImageInfo& foreground, HdrImage& output)
+VPEAlgoErrCode ColorSpaceConverterFwk::CompositeSdrOnHdr(const HdrImageBuffer& input,
+    const EnhancedSdrImageBuffer& foreground, HdrImageBuffer& output)
 {
     CHECK_AND_RETURN_RET_LOG(parameter_ != std::nullopt, VPE_ALGO_ERR_INVALID_VAL, "Parameter is not set");
     CHECK_AND_RETURN_RET_LOG(AreCompositionImagesValid(input, foreground, output),
         VPE_ALGO_ERR_INVALID_PARAM, "Invalid composition images");
-    CHECK_AND_RETURN_RET_LOG(foreground.hdrBrightnessRatio >= 1.0,
+    CHECK_AND_RETURN_RET_LOG(IsHdrBrightnessRatioValid(foreground.hdrBrightnessRatio),
         VPE_ALGO_ERR_INVALID_VAL, "Invalid HDR brightness ratio");
 
     VPEAlgoErrCode ret = Init(input.images.front(), output.images.front(), context);

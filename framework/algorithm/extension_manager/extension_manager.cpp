@@ -468,10 +468,10 @@ bool ImageProcessing_IsDecompositionSupported(const ColorSpaceInfo inputInfo, co
 }
 
 bool ImageProcessing_IsSdrOnHdrCompositionSupported(
-    const HdrColorSpaceInfo& input, const ColorSpaceInfo& foreground, const HdrColorSpaceInfo& output)
+    const HdrColorSpaceInfo& input, [[maybe_unused]] const ColorSpaceInfo& foreground,
+    const HdrColorSpaceInfo& output)
 {
-    // The CSC table describes the main images. Check the other image roles before lookup.
-    if (foreground.metadataType != CM_METADATA_NONE || input.gainmap.has_value() != output.gainmap.has_value()) {
+    if (input.gainmap.has_value() != output.gainmap.has_value()) {
         return false;
     }
     FrameInfo inputInfo;

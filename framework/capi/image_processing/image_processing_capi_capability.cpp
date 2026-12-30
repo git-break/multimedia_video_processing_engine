@@ -78,6 +78,9 @@ void ImageProcessingCapiCapability::UnloadLibrary()
     if ((usedInstance_ == 0) && (mLibHandle != nullptr)) {
         dlclose(mLibHandle);
         mLibHandle = nullptr;
+        isColorSpaceConversionSupported_ = nullptr;
+        isCompositionSupported_ = nullptr;
+        isDecompositionSupported_ = nullptr;
         isMetadataGenSupported_ = nullptr;
         isSdrOnHdrCompositionSupported_ = nullptr;
     }
@@ -212,22 +215,16 @@ bool ConvertCompositionInfo(const ImageProcessing_ColorSpaceInfo* info, ColorSpa
 
 bool ConvertHdrInfo(const ImageProcessingCapiCapability::HdrInfo& info, HdrColorSpaceInfo& result)
 {
-    auto role = info.gainmap ? BASE : ALTERNATE;
-    if (!ConvertCompositionInfo(info.image, result.image) || info.image->metadataType != role) {
-        return false;
-    }
-    return !info.gainmap || (ConvertCompositionInfo(*info.gainmap, result.gainmap.emplace()) &&
-        (*info.gainmap)->metadataType == GAINMAP);
+    return ConvertCompositionInfo(info.image, result.image) &&
+        (!info.gainmap || ConvertCompositionInfo(*info.gainmap, result.gainmap.emplace()));
 }
 } // namespace
 
 ImageProcessing_ErrorCode ImageProcessingCapiCapability::CheckSdrOnHdrCompositionSupport(const HdrInfo& source,
-    const ImageProcessing_ColorSpaceInfo* foregroundImage, const HdrInfo& destination, bool* isSupported)
+    const ImageProcessing_ColorSpaceInfo* foregroundImage, const HdrInfo& destination, bool& isSupported)
 {
-    if (isSupported == nullptr) {
-        return IMAGE_PROCESSING_ERROR_INVALID_PARAMETER;
-    }
-    *isSupported = false;
+    auto status = LoadAlgo();
+    CHECK_AND_RETURN_RET_LOG(status == IMAGE_PROCESSING_SUCCESS, IMAGE_PROCESSING_ERROR_UNKNOWN, "LoadAlgo failed");
     HdrColorSpaceInfo input;
     HdrColorSpaceInfo output;
     ColorSpaceInfo foreground;
@@ -235,13 +232,8 @@ ImageProcessing_ErrorCode ImageProcessingCapiCapability::CheckSdrOnHdrCompositio
         !ConvertCompositionInfo(foregroundImage, foreground)) {
         return IMAGE_PROCESSING_ERROR_INVALID_PARAMETER;
     }
-    auto status = LoadAlgo();
-    CHECK_AND_RETURN_RET_LOG(status == IMAGE_PROCESSING_SUCCESS && isSdrOnHdrCompositionSupported_ != nullptr,
-        IMAGE_PROCESSING_ERROR_UNKNOWN, "Failed to load SDR on HDR composition support");
-    auto permission = ImageProcessingUtils::CheckCompositionPermission();
-    *isSupported = (permission == IMAGE_PROCESSING_SUCCESS) &&
-        isSdrOnHdrCompositionSupported_(input, foreground, output);
-    return permission;
+    isSupported = isSdrOnHdrCompositionSupported_(input, foreground, output);
+    return IMAGE_PROCESSING_SUCCESS;
 }
 
 bool ImageProcessingCapiCapability::CheckMetadataGenerationSupport(
@@ -270,10 +262,6 @@ bool ImageProcessingCapiCapability::CheckMetadataGenerationSupport(
 ImageProcessing_ErrorCode ImageProcessingCapiCapability::LoadAlgo()
 {
     std::lock_guard<std::mutex> lock(lock_);
-    // The last required symbol is set once per library lifetime.
-    if (isMetadataGenSupported_ != nullptr) {
-        return IMAGE_PROCESSING_SUCCESS;
-    }
     CHECK_AND_RETURN_RET_LOG(mLibHandle != nullptr, IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING,
         "Library is nullptr!");
     std::pair<std::string, LibFunction&> funcs[] = {
@@ -282,17 +270,26 @@ ImageProcessing_ErrorCode ImageProcessingCapiCapability::LoadAlgo()
         { "ImageProcessing_IsDecompositionSupported", isDecompositionSupported_ },
     };
     for (auto& func : funcs) {
+        if (func.second != nullptr) {
+            continue;
+        }
         func.second = reinterpret_cast<LibFunction>(dlsym(mLibHandle, func.first.c_str()));
         CHECK_AND_RETURN_RET_LOG(func.second != nullptr, IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING,
             "Failed to locate %s in - %s", func.first.c_str(), dlerror());
     }
-    isMetadataGenSupported_ = reinterpret_cast<LibMetaFunction>(dlsym(mLibHandle,
-        "ImageProcessing_IsMetadataGenerationSupported"));
+    if (isMetadataGenSupported_ == nullptr) {
+        isMetadataGenSupported_ = reinterpret_cast<LibMetaFunction>(dlsym(mLibHandle,
+            "ImageProcessing_IsMetadataGenerationSupported"));
+    }
     CHECK_AND_RETURN_RET_LOG(isMetadataGenSupported_ != nullptr, IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING,
         "Failed to locate %s in - %s", "ImageProcessing_IsMetadataGenerationSupported",
         dlerror());
-    isSdrOnHdrCompositionSupported_ = reinterpret_cast<LibSdrOnHdrFunction>(dlsym(mLibHandle,
-        "ImageProcessing_IsSdrOnHdrCompositionSupported"));
+    if (isSdrOnHdrCompositionSupported_ == nullptr) {
+        isSdrOnHdrCompositionSupported_ = reinterpret_cast<LibSdrOnHdrFunction>(dlsym(mLibHandle,
+            "ImageProcessing_IsSdrOnHdrCompositionSupported"));
+    }
+    CHECK_AND_RETURN_RET_LOG(isSdrOnHdrCompositionSupported_ != nullptr, IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING,
+        "Failed to locate %s in - %s", "ImageProcessing_IsSdrOnHdrCompositionSupported", dlerror());
     return IMAGE_PROCESSING_SUCCESS;
 }
 

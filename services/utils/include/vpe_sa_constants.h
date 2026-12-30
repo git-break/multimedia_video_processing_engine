@@ -24,6 +24,7 @@ namespace OHOS {
 namespace Media {
 namespace VideoProcessingEngine {
 constexpr int32_t VIDEO_PROCESSING_SERVER_SA_ID = 0x00010256;
+constexpr char SDR_ON_HDR_COMPOSITION_FEATURE[] = "SdrOnHdrComposition";
 enum VPEAlgoErrExCode : ErrCode {
     VPE_ALGO_ERR_INVALID_CLIENT_ID = VPE_ALGO_ERR_EXTEND_START,
 };

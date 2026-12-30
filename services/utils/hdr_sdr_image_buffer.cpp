@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "sdr_on_hdr_composition_info.h"
+#include "hdr_sdr_image_buffer.h"
 #include <memory>
 #include "message_parcel.h"
 
@@ -29,7 +29,8 @@ bool ReadBuffer(Parcel &parcel, sptr<SurfaceBuffer> &buffer)
 {
     buffer = SurfaceBuffer::Create();
     return buffer != nullptr &&
-        buffer->ReadFromMessageParcel(static_cast<MessageParcel&>(parcel)) == GSERROR_OK;
+        buffer->ReadFromMessageParcel(static_cast<MessageParcel&>(parcel)) == GSERROR_OK &&
+        buffer->GetWidth() > 0 && buffer->GetHeight() > 0;
 }
 
 template<class T>
@@ -40,22 +41,23 @@ T *ReadInfo(Parcel &parcel)
 }
 } // namespace
 
-bool ForegroundImageInfo::Marshalling(Parcel &parcel) const
+bool EnhancedSdrImageBuffer::Marshalling(Parcel &parcel) const
 {
     return parcel.WriteDouble(hdrBrightnessRatio) && WriteBuffer(parcel, sdr);
 }
 
-bool ForegroundImageInfo::ReadFromParcel(Parcel &parcel)
+bool EnhancedSdrImageBuffer::ReadFromParcel(Parcel &parcel)
 {
-    return parcel.ReadDouble(hdrBrightnessRatio) && ReadBuffer(parcel, sdr);
+    return parcel.ReadDouble(hdrBrightnessRatio) && IsHdrBrightnessRatioValid(hdrBrightnessRatio) &&
+        ReadBuffer(parcel, sdr);
 }
 
-ForegroundImageInfo *ForegroundImageInfo::Unmarshalling(Parcel &parcel)
+EnhancedSdrImageBuffer *EnhancedSdrImageBuffer::Unmarshalling(Parcel &parcel)
 {
-    return ReadInfo<ForegroundImageInfo>(parcel);
+    return ReadInfo<EnhancedSdrImageBuffer>(parcel);
 }
 
-bool HdrImage::IsValid(Type expected) const
+bool HdrImageBuffer::IsValid(Type expected) const
 {
     if (type != expected || (type != Type::SINGLE && type != Type::DUAL) ||
         images.size() != static_cast<size_t>(type)) {
@@ -64,7 +66,7 @@ bool HdrImage::IsValid(Type expected) const
     return images[0] != nullptr && (type == Type::SINGLE || images[1] != nullptr);
 }
 
-bool HdrImage::Marshalling(Parcel &parcel) const
+bool HdrImageBuffer::Marshalling(Parcel &parcel) const
 {
     if (!IsValid(type) || !parcel.WriteUint32(static_cast<uint32_t>(type))) {
         return false;
@@ -77,7 +79,7 @@ bool HdrImage::Marshalling(Parcel &parcel) const
     return true;
 }
 
-bool HdrImage::ReadFromParcel(Parcel &parcel)
+bool HdrImageBuffer::ReadFromParcel(Parcel &parcel)
 {
     uint32_t count = 0;
     if (!parcel.ReadUint32(count) ||
@@ -95,8 +97,8 @@ bool HdrImage::ReadFromParcel(Parcel &parcel)
     return true;
 }
 
-HdrImage *HdrImage::Unmarshalling(Parcel &parcel)
+HdrImageBuffer *HdrImageBuffer::Unmarshalling(Parcel &parcel)
 {
-    return ReadInfo<HdrImage>(parcel);
+    return ReadInfo<HdrImageBuffer>(parcel);
 }
 } // namespace OHOS

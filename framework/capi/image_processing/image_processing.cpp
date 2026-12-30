@@ -22,6 +22,7 @@
 #include "image_processing_capi_capability.h"
 #include "image_environment_native.h"
 #include "image_processing_impl.h"
+#include "image_processing_utils.h"
 
 using namespace OHOS::Media::VideoProcessingEngine;
 
@@ -43,6 +44,25 @@ ImageProcessing_ErrorCode CallImageProcessing(OH_ImageProcessing* imageProcessor
     CHECK_AND_RETURN_RET_LOG(imageProcessing != nullptr, IMAGE_PROCESSING_ERROR_INVALID_INSTANCE,
         "imageProcessor is invalid!");
     return operation(imageProcessing);
+}
+
+ImageProcessing_ErrorCode CheckCompositionSupport(const ImageProcessingCapiCapability::HdrInfo& source,
+    const ImageProcessing_ColorSpaceInfo* foreground, const ImageProcessingCapiCapability::HdrInfo& destination,
+    bool* isSupported)
+{
+    if (isSupported == nullptr) {
+        return IMAGE_PROCESSING_ERROR_INVALID_PARAMETER;
+    }
+    *isSupported = false;
+    auto permission = ImageProcessingUtils::CheckCompositionPermission();
+    if (permission != IMAGE_PROCESSING_SUCCESS) {
+        return permission;
+    }
+    auto& capability = ImageProcessingCapiCapability::Get();
+    capability.LoadLibrary();
+    auto flag = capability.CheckSdrOnHdrCompositionSupport(source, foreground, destination, *isSupported);
+    capability.UnloadLibrary();
+    return flag;
 }
 }
 
@@ -101,11 +121,8 @@ ImageProcessing_ErrorCode OH_ImageProcessing_GetIsSdrOnSingleLayerHdrComposition
     const ImageProcessing_ColorSpaceInfo* destinationImageInfo,
     bool* isSupported)
 {
-    ImageProcessingCapiCapability::Get().LoadLibrary();
-    auto flag = ImageProcessingCapiCapability::Get().CheckSdrOnHdrCompositionSupport(
-        { sourceImageInfo }, foregroundImageInfo, { destinationImageInfo }, isSupported);
-    ImageProcessingCapiCapability::Get().UnloadLibrary();
-    return flag;
+    return CheckCompositionSupport({ sourceImageInfo }, foregroundImageInfo,
+        { destinationImageInfo }, isSupported);
 }
 
 ImageProcessing_ErrorCode OH_ImageProcessing_GetIsSdrOnDualLayerHdrCompositionSupported(
@@ -116,12 +133,8 @@ ImageProcessing_ErrorCode OH_ImageProcessing_GetIsSdrOnDualLayerHdrCompositionSu
     const ImageProcessing_ColorSpaceInfo* destinationGainmapInfo,
     bool* isSupported)
 {
-    ImageProcessingCapiCapability::Get().LoadLibrary();
-    auto flag = ImageProcessingCapiCapability::Get().CheckSdrOnHdrCompositionSupport(
-        { sourceImageInfo, sourceGainmapInfo }, foregroundImageInfo,
+    return CheckCompositionSupport({ sourceImageInfo, sourceGainmapInfo }, foregroundImageInfo,
         { destinationImageInfo, destinationGainmapInfo }, isSupported);
-    ImageProcessingCapiCapability::Get().UnloadLibrary();
-    return flag;
 }
 
 bool OH_ImageProcessing_IsMetadataGenerationSupported(const ImageProcessing_ColorSpaceInfo* sourceImageInfo)

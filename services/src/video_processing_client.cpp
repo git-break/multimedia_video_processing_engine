@@ -137,28 +137,28 @@ VPEAlgoErrCode VideoProcessingManager::DecomposeImage(uint32_t clientID, const S
         VPE_LOG_INFO);
 }
 
-VPEAlgoErrCode VideoProcessingManager::CheckSdrOnHdrCompositionPermission(bool& isSystemApp)
+VPEAlgoErrCode VideoProcessingManager::IsFeatureSupported(const std::string& feature, bool& isSupported)
 {
-    isSystemApp = false;
+    isSupported = false;
     VPEAlgoErrCode ret = VPE_ALGO_ERR_UNKNOWN;
     for (int attempt = 0; attempt <= PERMISSION_RETRY_COUNT; ++attempt) {
         bool result = false;
-        ret = Execute(std::bind(&VpeSa::CheckSdrOnHdrCompositionPermission, _1, std::ref(result)), VPE_LOG_INFO);
+        ret = Execute(std::bind(&VpeSa::IsFeatureSupported, _1, feature, std::ref(result)), VPE_LOG_INFO);
         if (ret == VPE_ALGO_ERR_OK) {
-            isSystemApp = result;
+            isSupported = result;
             return ret;
         }
         // Execute already handles dead replies.
         if (ret != VPE_ALGO_ERR_INVALID_STATE && ret != VPE_ALGO_ERR_UNKNOWN) {
             return ret;
         }
-        VPE_LOGW("Permission query failed, ret: %{public}d, attempt: %{public}d", ret, attempt + 1);
+        VPE_LOGW("Feature query failed, ret: %{public}d, attempt: %{public}d", ret, attempt + 1);
     }
     return ret;
 }
 
-VPEAlgoErrCode VideoProcessingManager::CompositeSdrOnHdr(uint32_t clientID, const HdrImage& input,
-    const ForegroundImageInfo& foreground, HdrImage& output)
+VPEAlgoErrCode VideoProcessingManager::CompositeSdrOnHdr(uint32_t clientID, const HdrImageBuffer& input,
+    const EnhancedSdrImageBuffer& foreground, HdrImageBuffer& output)
 {
     return Execute(std::bind(&VpeSa::CompositeSdrOnHdr, _1, clientID, std::cref(input), std::cref(foreground),
         std::ref(output)), VPE_LOG_INFO);

@@ -30,7 +30,7 @@
 #include "system_ability_load_callback_stub.h"
 
 #include "algorithm_errors.h"
-#include "sdr_on_hdr_composition_info.h"
+#include "hdr_sdr_image_buffer.h"
 #include "surface_buffer_info.h"
 #include "video_processing_service_manager_proxy.h"
 #include "vpe_log.h"
@@ -180,11 +180,12 @@ public:
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap);
 
     /**
-     * @brief Check whether the caller is a system application.
-     * @param isSystemApp On success, true for a system application and false otherwise.
+     * @brief Check whether the caller can use a feature.
+     * @param feature Feature name.
+     * @param isSupported On success, true if the caller can use the feature, false otherwise.
      * @return VPE_ALGO_ERR_OK if the check succeeds, otherwise an algorithm error code.
      */
-    VPEAlgoErrCode CheckSdrOnHdrCompositionPermission(bool& isSystemApp);
+    VPEAlgoErrCode IsFeatureSupported(const std::string& feature, bool& isSupported);
 
     /**
      * @brief Composite an SDR image onto a single-layer or dual-layer HDR image.
@@ -194,8 +195,8 @@ public:
      * @param output Destination HDR image with the same layer type as the input.
      * @return VPE_ALGO_ERR_OK if composition succeeds, otherwise an algorithm error code.
      */
-    VPEAlgoErrCode CompositeSdrOnHdr(uint32_t clientID, const HdrImage& input,
-        const ForegroundImageInfo& foreground, HdrImage& output);
+    VPEAlgoErrCode CompositeSdrOnHdr(uint32_t clientID, const HdrImageBuffer& input,
+        const EnhancedSdrImageBuffer& foreground, HdrImageBuffer& output);
 
 private:
     // Inner callback class for SA loading

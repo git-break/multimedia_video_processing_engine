@@ -17,6 +17,7 @@
 
 #include <unordered_map>
 
+#include "hdr_sdr_image_buffer.h"
 #include "image_processing_capi_capability.h"
 #include "detail_enhancer_common.h"
 #include "detail_enhancer_image_fwk.h"
@@ -189,6 +190,8 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::CompositeSdrOnDualLaye
     CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
         IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
         "CompositeSdrOnDualLayerHdr image is not initialized!");
+    CHECK_AND_RETURN_RET_LOG(IsHdrBrightnessRatioValid(hdrBrightnessRatio),
+        IMAGE_PROCESSING_ERROR_INVALID_VALUE, "Invalid HDR brightness ratio");
     ColorSpaceConverterParameter parameter;
     parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
     auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));
@@ -226,6 +229,8 @@ ImageProcessing_ErrorCode ColorspaceConverterImageNative::CompositeSdrOnSingleLa
     CHECK_AND_RETURN_RET_LOG(isInitialized_.load() && colorspaceConverter_ != nullptr,
         IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED,
         "CompositeSdrOnSingleLayerHdr image is not initialized!");
+    CHECK_AND_RETURN_RET_LOG(IsHdrBrightnessRatioValid(hdrBrightnessRatio),
+        IMAGE_PROCESSING_ERROR_INVALID_VALUE, "Invalid HDR brightness ratio");
     ColorSpaceConverterParameter parameter;
     parameter.renderIntent = RenderIntent::RENDER_INTENT_ABSOLUTE_COLORIMETRIC;
     auto ret = ImageProcessingUtils::InnerErrorToCAPI(colorspaceConverter_->SetParameter(parameter));

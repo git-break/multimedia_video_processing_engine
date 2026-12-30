@@ -35,8 +35,8 @@ public:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy) final;
     int DoDecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
-    int DoCompositeSdrOnHdr(uint32_t clientID, const HdrImage& input,
-        const ForegroundImageInfo& foreground, HdrImage& output) final;
+    int DoCompositeSdrOnHdr(uint32_t clientID, const HdrImageBuffer& input,
+        const EnhancedSdrImageBuffer& foreground, HdrImageBuffer& output) final;
 
 protected:
     VideoProcessingAlgorithmWithoutData(const std::string& feature, uint32_t id)
@@ -59,8 +59,8 @@ protected:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy);
     virtual int OnDecomposeImage(const std::string& clientName, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap);
-    virtual int OnCompositeSdrOnHdr(const std::string& clientName, const HdrImage& input,
-        const ForegroundImageInfo& foreground, HdrImage& output);
+    virtual int OnCompositeSdrOnHdr(const std::string& clientName, const HdrImageBuffer& input,
+        const EnhancedSdrImageBuffer& foreground, HdrImageBuffer& output);
     // Actual methods end
 
 private:

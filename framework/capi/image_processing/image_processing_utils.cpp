@@ -23,6 +23,7 @@
 #include "surface_buffer_impl.h"
 #include "surface_type.h"
 #include "vpe_log.h"
+#include "vpe_sa_constants.h"
 #include "vpe_utils_common.h"
 
 using namespace OHOS;
@@ -38,6 +39,7 @@ enum class PermissionStatus {
 const std::unordered_map<VPEAlgoErrCode, ImageProcessing_ErrorCode> ERROR_MAP = {
     { VPE_ALGO_ERR_OK,                          IMAGE_PROCESSING_SUCCESS },
     { VPE_ALGO_ERR_NO_MEMORY,                   IMAGE_PROCESSING_ERROR_NO_MEMORY },
+    { VPE_ALGO_ERR_NOT_SYSTEM_APP,              IMAGE_PROCESSING_ERROR_NOT_SYSTEM_APP },
     { VPE_ALGO_ERR_INVALID_OPERATION,           IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED },
     { VPE_ALGO_ERR_INVALID_VAL,                 IMAGE_PROCESSING_ERROR_INVALID_VALUE },
     { VPE_ALGO_ERR_UNKNOWN,                     IMAGE_PROCESSING_ERROR_UNKNOWN },
@@ -124,7 +126,7 @@ ImageProcessing_ErrorCode ImageProcessingUtils::CheckCompositionPermission()
     }
 
     bool isSystemApp = false;
-    auto ret = VideoProcessingManager::GetInstance().CheckSdrOnHdrCompositionPermission(isSystemApp);
+    auto ret = VideoProcessingManager::GetInstance().IsFeatureSupported(SDR_ON_HDR_COMPOSITION_FEATURE, isSystemApp);
     if (ret != VPE_ALGO_ERR_OK) {
         VPE_LOGW("Failed to query composition permission, ret: %{public}d", ret);
         return IMAGE_PROCESSING_ERROR_UNKNOWN;

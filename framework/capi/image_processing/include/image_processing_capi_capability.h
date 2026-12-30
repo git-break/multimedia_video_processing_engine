@@ -127,7 +127,7 @@ public:
         std::optional<const ImageProcessing_ColorSpaceInfo*> gainmap = std::nullopt;
     };
     ImageProcessing_ErrorCode CheckSdrOnHdrCompositionSupport(const HdrInfo& source,
-        const ImageProcessing_ColorSpaceInfo* foregroundImage, const HdrInfo& destination, bool* isSupported);
+        const ImageProcessing_ColorSpaceInfo* foregroundImage, const HdrInfo& destination, bool& isSupported);
     bool CheckMetadataGenerationSupport(const ImageProcessing_ColorSpaceInfo* sourceImageInfo);
     
 private:

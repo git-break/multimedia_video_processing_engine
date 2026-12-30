@@ -13,49 +13,55 @@
  * limitations under the License.
  */
 
-#ifndef VPE_SDR_ON_HDR_COMPOSITION_INFO_H
-#define VPE_SDR_ON_HDR_COMPOSITION_INFO_H
+#ifndef VPE_HDR_SDR_IMAGE_BUFFER_H
+#define VPE_HDR_SDR_IMAGE_BUFFER_H
 
+#include <cmath>
 #include <cstdint>
 #include <vector>
 #include "parcel.h"
 #include "surface_buffer.h"
 
 namespace OHOS {
-struct HdrImage : public Parcelable {
+inline bool IsHdrBrightnessRatioValid(double ratio)
+{
+    return std::isfinite(ratio) && ratio >= 1.0;
+}
+
+struct HdrImageBuffer : public Parcelable {
     enum class Type : uint32_t { SINGLE = 1, DUAL = 2 };
     Type type {Type::SINGLE};
     // Single: HDR. Dual: SDR followed by gainmap.
     std::vector<sptr<SurfaceBuffer>> images;
-    HdrImage() = default;
-    explicit HdrImage(const sptr<SurfaceBuffer>& image) : images { image } {}
-    HdrImage(const sptr<SurfaceBuffer>& base, const sptr<SurfaceBuffer>& gainmap)
+    HdrImageBuffer() = default;
+    explicit HdrImageBuffer(const sptr<SurfaceBuffer>& image) : images { image } {}
+    HdrImageBuffer(const sptr<SurfaceBuffer>& base, const sptr<SurfaceBuffer>& gainmap)
         : type(Type::DUAL), images { base, gainmap } {}
 
     bool IsValid(Type expected) const;
 
     bool ReadFromParcel(Parcel &parcel);
     bool Marshalling(Parcel &parcel) const override;
-    static HdrImage *Unmarshalling(Parcel &parcel);
+    static HdrImageBuffer *Unmarshalling(Parcel &parcel);
 };
 
-struct ForegroundImageInfo : public Parcelable {
+struct EnhancedSdrImageBuffer : public Parcelable {
     sptr<SurfaceBuffer> sdr;
     double hdrBrightnessRatio {1.0};
 
-    ForegroundImageInfo() = default;
-    ForegroundImageInfo(const sptr<SurfaceBuffer>& image, double ratio) : sdr(image), hdrBrightnessRatio(ratio) {}
+    EnhancedSdrImageBuffer() = default;
+    EnhancedSdrImageBuffer(const sptr<SurfaceBuffer>& image, double ratio) : sdr(image), hdrBrightnessRatio(ratio) {}
 
     bool ReadFromParcel(Parcel &parcel);
     bool Marshalling(Parcel &parcel) const override;
-    static ForegroundImageInfo *Unmarshalling(Parcel &parcel);
+    static EnhancedSdrImageBuffer *Unmarshalling(Parcel &parcel);
 };
 
-inline bool AreCompositionImagesValid(const HdrImage& input, const ForegroundImageInfo& foreground,
-    const HdrImage& output)
+inline bool AreCompositionImagesValid(const HdrImageBuffer& input, const EnhancedSdrImageBuffer& foreground,
+    const HdrImageBuffer& output)
 {
     return input.IsValid(input.type) && output.IsValid(input.type) &&
         foreground.sdr != nullptr;
 }
 } // namespace OHOS
-#endif // VPE_SDR_ON_HDR_COMPOSITION_INFO_H
+#endif // VPE_HDR_SDR_IMAGE_BUFFER_H

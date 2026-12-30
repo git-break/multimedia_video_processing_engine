@@ -127,8 +127,8 @@ int VideoProcessingAlgorithmBase::DecomposeImage(uint32_t clientID,
     return DoDecomposeImage(clientID, inputImage, outputSdrImage, outputGainmap);
 }
 
-int VideoProcessingAlgorithmBase::CompositeSdrOnHdr(uint32_t clientID, const HdrImage& input,
-    const ForegroundImageInfo& foreground, HdrImage& output)
+int VideoProcessingAlgorithmBase::CompositeSdrOnHdr(uint32_t clientID, const HdrImageBuffer& input,
+    const EnhancedSdrImageBuffer& foreground, HdrImageBuffer& output)
 {
     return DoCompositeSdrOnHdr(clientID, input, foreground, output);
 }
@@ -192,8 +192,8 @@ int VideoProcessingAlgorithmBase::DoDecomposeImage([[maybe_unused]] uint32_t cli
 }
 
 int VideoProcessingAlgorithmBase::DoCompositeSdrOnHdr(
-    [[maybe_unused]] uint32_t clientID, [[maybe_unused]] const HdrImage& input,
-    [[maybe_unused]] const ForegroundImageInfo& foreground, [[maybe_unused]] HdrImage& output)
+    [[maybe_unused]] uint32_t clientID, [[maybe_unused]] const HdrImageBuffer& input,
+    [[maybe_unused]] const EnhancedSdrImageBuffer& foreground, [[maybe_unused]] HdrImageBuffer& output)
 {
     return ReturnNotSupport(VPE_LOG_INFO);
 }

@@ -41,8 +41,8 @@ public:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy) final;
     int DecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap) final;
-    int CompositeSdrOnHdr(uint32_t clientID, const HdrImage& input,
-        const ForegroundImageInfo& foreground, HdrImage& output) final;
+    int CompositeSdrOnHdr(uint32_t clientID, const HdrImageBuffer& input,
+        const EnhancedSdrImageBuffer& foreground, HdrImageBuffer& output) final;
 
 protected:
     VideoProcessingAlgorithmBase(const std::string& feature, uint32_t id) : feature_(feature), featureID_(id) {}
@@ -92,8 +92,8 @@ protected:
         const SurfaceBufferInfo& inputGainmap, SurfaceBufferInfo& outputHdrImage, bool legacy);
     virtual int DoDecomposeImage(uint32_t clientID, const SurfaceBufferInfo& inputImage,
         SurfaceBufferInfo& outputSdrImage, SurfaceBufferInfo& outputGainmap);
-    virtual int DoCompositeSdrOnHdr(uint32_t clientID, const HdrImage& input,
-        const ForegroundImageInfo& foreground, HdrImage& output);
+    virtual int DoCompositeSdrOnHdr(uint32_t clientID, const HdrImageBuffer& input,
+        const EnhancedSdrImageBuffer& foreground, HdrImageBuffer& output);
 
     int ReturnNotSupport(const LogInfo& logInfo) const;
     bool GenerateClientID(std::function<bool(uint32_t)>&& isDuplicate, uint32_t& clientID);

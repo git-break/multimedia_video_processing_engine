@@ -67,8 +67,8 @@ int VideoProcessingAlgorithmWithoutData::DoDecomposeImage(uint32_t clientID,
         VPE_LOG_INFO);
 }
 
-int VideoProcessingAlgorithmWithoutData::DoCompositeSdrOnHdr(uint32_t clientID, const HdrImage& input,
-    const ForegroundImageInfo& foreground, HdrImage& output)
+int VideoProcessingAlgorithmWithoutData::DoCompositeSdrOnHdr(uint32_t clientID, const HdrImageBuffer& input,
+    const EnhancedSdrImageBuffer& foreground, HdrImageBuffer& output)
 {
     return Execute(clientID, [&](const std::string& clientName) {
         return OnCompositeSdrOnHdr(clientName, input, foreground, output);
@@ -117,8 +117,8 @@ int VideoProcessingAlgorithmWithoutData::OnDecomposeImage([[maybe_unused]] const
 }
 
 int VideoProcessingAlgorithmWithoutData::OnCompositeSdrOnHdr(
-    [[maybe_unused]] const std::string& clientName, [[maybe_unused]] const HdrImage& input,
-    [[maybe_unused]] const ForegroundImageInfo& foreground, [[maybe_unused]] HdrImage& output)
+    [[maybe_unused]] const std::string& clientName, [[maybe_unused]] const HdrImageBuffer& input,
+    [[maybe_unused]] const EnhancedSdrImageBuffer& foreground, [[maybe_unused]] HdrImageBuffer& output)
 {
     return ReturnNotSupport(VPE_LOG_INFO);
 }

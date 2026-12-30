@@ -40,6 +40,7 @@ typedef enum VPEAlgoErrCode : ErrCode {
     VPE_ALGO_ERR_OPERATION_NOT_SUPPORTED,                          // not supported operation
     VPE_ALGO_ERR_INVALID_STATE,                                    // the state no support this operation
     VPE_ALGO_ERR_INVALID_PARAM,                                    // invalid parameter.
+    VPE_ALGO_ERR_NOT_SYSTEM_APP,                                   // caller is not a system application
 
     VPE_ALGO_ERR_EXTEND_START = VPE_ALGO_ERR_OFFSET + 0xF000, // extend err start.
 } VPEAlgoErrCode;

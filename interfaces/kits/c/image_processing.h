@@ -373,7 +373,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
  * @param sourceGainmap [in] Gainmap of the input dual-layer HDR image.
  * @param foregroundImage [in] SDR image to composite onto the HDR image.
  * @param hdrBrightnessRatio [in] Brightness multiplier applied only to the foreground SDR image.
- *     Must be greater than or equal to 1.0.
+ *     Must be a finite value greater than or equal to 1.0.
  * @param destinationImage [out] Output SDR image pointer.
  * @param destinationGainmap [out] Output gainmap pointer.
  * @return <ul>
@@ -383,7 +383,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_EnhanceDetail(OH_ImageProcessing* i
  *         <li>{@link IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED}
  *         if the image processor is not initialized or initialization fails.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_VALUE}
- *         if hdrBrightnessRatio is below 1.0 or NaN or an image property is invalid.</li>
+ *         if hdrBrightnessRatio is not finite or is less than 1.0, or an image property is invalid.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the operation is unsupported.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_PROCESS_FAILED} if image processing fails.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED}
@@ -412,7 +412,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_Image
  * @param sourceImage [in] Input single-layer HDR image.
  * @param foregroundImage [in] SDR image to composite onto the HDR image.
  * @param hdrBrightnessRatio [in] Brightness multiplier applied only to the foreground SDR image.
- *     Must be greater than or equal to 1.0.
+ *     Must be a finite value greater than or equal to 1.0.
  * @param destinationImage [out] Output HDR image pointer.
  * @return <ul>
  *         <li>{@link IMAGE_PROCESSING_SUCCESS} if the operation succeeds.</li>
@@ -421,7 +421,7 @@ ImageProcessing_ErrorCode OH_ImageProcessing_CompositeSdrOnDualLayerHdr(OH_Image
  *         <li>{@link IMAGE_PROCESSING_ERROR_INITIALIZE_FAILED}
  *         if the image processor is not initialized or initialization fails.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_INVALID_VALUE}
- *         if hdrBrightnessRatio is below 1.0 or NaN or an image property is invalid.</li>
+ *         if hdrBrightnessRatio is not finite or is less than 1.0, or an image property is invalid.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING} if the operation is unsupported.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_PROCESS_FAILED} if image processing fails.</li>
  *         <li>{@link IMAGE_PROCESSING_ERROR_OPERATION_NOT_PERMITTED}
