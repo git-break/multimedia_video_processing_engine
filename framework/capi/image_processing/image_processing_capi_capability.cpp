@@ -261,7 +261,6 @@ bool ImageProcessingCapiCapability::CheckMetadataGenerationSupport(
 
 ImageProcessing_ErrorCode ImageProcessingCapiCapability::LoadAlgo()
 {
-    std::lock_guard<std::mutex> lock(lock_);
     CHECK_AND_RETURN_RET_LOG(mLibHandle != nullptr, IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING,
         "Library is nullptr!");
     std::pair<std::string, LibFunction&> funcs[] = {
@@ -270,26 +269,21 @@ ImageProcessing_ErrorCode ImageProcessingCapiCapability::LoadAlgo()
         { "ImageProcessing_IsDecompositionSupported", isDecompositionSupported_ },
     };
     for (auto& func : funcs) {
-        if (func.second != nullptr) {
-            continue;
-        }
         func.second = reinterpret_cast<LibFunction>(dlsym(mLibHandle, func.first.c_str()));
         CHECK_AND_RETURN_RET_LOG(func.second != nullptr, IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING,
             "Failed to locate %s in - %s", func.first.c_str(), dlerror());
     }
-    if (isMetadataGenSupported_ == nullptr) {
-        isMetadataGenSupported_ = reinterpret_cast<LibMetaFunction>(dlsym(mLibHandle,
-            "ImageProcessing_IsMetadataGenerationSupported"));
-    }
+    isMetadataGenSupported_ = reinterpret_cast<LibMetaFunction>(dlsym(mLibHandle,
+        "ImageProcessing_IsMetadataGenerationSupported"));
     CHECK_AND_RETURN_RET_LOG(isMetadataGenSupported_ != nullptr, IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING,
         "Failed to locate %s in - %s", "ImageProcessing_IsMetadataGenerationSupported",
         dlerror());
-    if (isSdrOnHdrCompositionSupported_ == nullptr) {
-        isSdrOnHdrCompositionSupported_ = reinterpret_cast<LibSdrOnHdrFunction>(dlsym(mLibHandle,
-            "ImageProcessing_IsSdrOnHdrCompositionSupported"));
-    }
-    CHECK_AND_RETURN_RET_LOG(isSdrOnHdrCompositionSupported_ != nullptr, IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING,
-        "Failed to locate %s in - %s", "ImageProcessing_IsSdrOnHdrCompositionSupported", dlerror());
+    isSdrOnHdrCompositionSupported_ = reinterpret_cast<LibSdrOnHdrFunction>(dlsym(mLibHandle,
+        "ImageProcessing_IsSdrOnHdrCompositionSupported"));
+    CHECK_AND_RETURN_RET_LOG(isSdrOnHdrCompositionSupported_ != nullptr,
+        IMAGE_PROCESSING_ERROR_UNSUPPORTED_PROCESSING,
+        "Failed to locate %s in - %s", "ImageProcessing_IsSdrOnHdrCompositionSupported",
+        dlerror());
     return IMAGE_PROCESSING_SUCCESS;
 }
 
